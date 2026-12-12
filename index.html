@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#430920">
+<title>Pronos Miss France</title>
+<meta name="claude:search" content="Jeu de pronostics pour l'élection de Miss France, pensé pour le téléphone. Chaque joueur crée un pseudo, parcourt les fiches et portraits des 31 candidates régionales, choisit son top 12, reçoit une première note après la sélection officielle, puis choisit son top 5 et sa favorite avant le résultat final et le classement des joueurs. Ambiance soirée de gala en rouge velours et or, avec couronne et projecteurs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6f7,#16050d);--ink:light-dark(#2a0a16,#fbecef);--mute:light-dark(#7a5060,#c9a3b0);
+--card:light-dark(#ffffff,#25091a);--line:light-dark(#efd3da,#41162a);--soft:light-dark(#fbe7ec,#2e0c1e);
+--wine:#6d0f2c;--wine2:#430920;--gold:#e2b24c;--gold2:#f7dd98;--ok:light-dark(#17774d,#5fd39b);--no:light-dark(#a8203a,#ff8197);
+--pad:16px;--dock:0px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--dock)}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,9vw,58px);font-weight:800}
+h2{font-size:clamp(28px,7vw,42px);font-weight:800}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+img{max-width:100%}
+button,input,select{font:inherit}
+button{min-height:48px;border:0;border-radius:999px;padding:0 20px;background:var(--wine);color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.gold{background:var(--gold);color:#2a0a16}
+button.ghost{background:transparent;color:inherit;border:1.5px solid var(--line)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font-size:16px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;width:100%}
+.band{padding:28px var(--pad)}
+.wrap{max-width:1240px;margin-inline:auto}
+.sub{color:var(--mute);margin-top:8px;max-width:640px}
+.kick{color:var(--gold2);font-weight:700}
+@media(min-width:768px){:root{--pad:max(5vw,24px)}.band{padding-block:52px}@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.1)}}}
+
+/* header */
+.top{background:var(--wine2);color:#fff4f0;padding:10px var(--pad) 12px}
+.top .wrap{display:grid;gap:10px}
+.r1{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 19px/1 "Bodoni Moda",Georgia,serif;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.brand svg{width:26px;height:19px;flex:none}
+.me{min-height:36px;padding:0 14px;font-size:14px;font-weight:500;background:rgba(255,255,255,.12);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0;max-width:620px}
+.steps li{font-size:13px;color:#d4a5b3;padding-top:7px;border-top:4px solid rgba(255,255,255,.14)}
+.steps li.done{border-color:var(--gold2);color:var(--gold2)}
+.steps li.on{border-color:var(--gold);color:#fff;font-weight:700}
+
+/* hero */
+.hero{background:radial-gradient(120% 80% at 60% 0,#9a1a43 0,var(--wine) 45%,var(--wine2) 100%);color:#fff4f0;display:grid;gap:8px;padding-top:8px}
+.stage svg{width:100%;max-height:27vh;display:block;margin-inline:auto}
+.hero .txt{display:grid;gap:14px}
+.hero .lead{font-size:17px;color:#f3d6de}
+.hero form{display:grid;gap:8px;margin-top:6px}
+.hero label{font-weight:700}
+.hero input{background:#fff;color:#2a0a16;border-color:transparent}
+.hero form button{width:100%}
+@media(min-width:768px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;min-height:min(76vh,640px)}.hero .txt{max-width:540px;justify-self:end}.stage{order:2}.stage svg{max-height:500px}.hero form{grid-template-columns:minmax(0,1fr) auto}.hero form label{grid-column:1/-1}.hero form button{width:auto}}
+.rules{display:grid;gap:18px}
+.rule{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:2px 14px;align-items:baseline;border-top:2px solid var(--wine);padding-top:12px}
+.rule b{font:800 26px/1 "Bodoni Moda",Georgia,serif;white-space:nowrap;color:light-dark(var(--wine),var(--gold));grid-row:span 2}
+.rule p{color:var(--mute);font-size:15px}
+@media(min-width:768px){.rules{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.rule{grid-template-columns:minmax(0,1fr)}.rule b{font-size:46px;grid-row:auto}}
+
+/* pick */
+.tools{display:grid;gap:10px;margin:18px 0 16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{min-height:40px;background:transparent;color:var(--ink);font-weight:500;padding:0 10px}
+.seg button.on{background:var(--card);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+@media(min-width:768px){.tools{grid-template-columns:minmax(0,420px) minmax(0,340px)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.pic{display:block;width:100%;padding:0;border:0;border-radius:0;min-height:0;aspect-ratio:3/4;position:relative;overflow:hidden;background:linear-gradient(165deg,hsl(var(--h) 58% 44%),hsl(calc(var(--h) + 20) 60% 18%));color:inherit}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+.pic>svg.sil{position:absolute;inset:auto 0 0 0;width:100%;height:88%}
+.sash{position:absolute;left:-14%;right:-14%;top:60%;transform:rotate(-16deg);background:linear-gradient(#fffaf5,#f1dfe4);color:var(--wine);text-align:center;font:700 12.5px/1.2 "DM Sans",sans-serif;padding:6px 18%;box-shadow:0 3px 8px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk{position:absolute;top:8px;left:8px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#2a0a16;font:800 16px/32px "Bodoni Moda",serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.crownbtn{position:absolute;top:6px;right:6px;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:rgba(30,0,10,.55);color:var(--gold2);display:grid;place-items:center;z-index:1}
+.crownbtn svg{width:26px;height:20px}
+.crownbtn.on{background:var(--gold);color:#2a0a16;box-shadow:0 0 0 3px #fff}
+.meta{padding:10px 10px 2px;display:grid;gap:2px;flex:1;align-content:start}
+.meta h3{overflow-wrap:break-word;hyphens:auto}
+.meta p{font-size:13.5px;color:var(--mute);line-height:1.35}
+.pick{margin:8px 10px 10px}
+.pick.on{background:var(--soft);color:var(--ink)}
+.empty{color:var(--mute);padding:14px 0}
+
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--wine2);color:#fff4f0;padding:10px var(--pad) max(12px,env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(20,0,8,.3)}
+.dock .in{max-width:1240px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.avs{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px 2px}
+.avs::-webkit-scrollbar{display:none}
+.av{flex:none;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:2px dashed rgba(255,255,255,.28);display:grid;place-items:center;font-size:13px;color:#d4a5b3;background:transparent;overflow:hidden}
+.av.full{border:2px solid var(--gold2);background:var(--wine)}
+.av.fav{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.cnt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cnt b{font:800 28px/1 "Bodoni Moda",Georgia,serif;color:var(--gold2)}
+.cnt b small{font:500 15px "DM Sans",sans-serif;color:#d4a5b3}
+.cnt span{font-size:14px;color:#f3d6de}
+.dock .in>button{min-width:118px}
+.dock .in>button.ghost{border-color:rgba(255,255,255,.35)}
+
+/* fiche: bottom sheet on phone */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(30,4,14,.65)}
+dialog .pic{height:min(56dvh,520px);aspect-ratio:auto;touch-action:pan-y}
+dialog .x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:rgba(30,0,10,.55);font-size:26px;line-height:1;font-weight:400}
+dialog .grab{position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:rgba(255,255,255,.75);z-index:1}
+dialog .body{padding:18px var(--pad) max(18px,env(safe-area-inset-bottom));display:grid;gap:14px}
+dialog .kick{color:light-dark(var(--wine),var(--gold2))}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:500}
+.acts{display:grid;gap:8px}
+.acts.two{grid-template-columns:1fr 1fr}
+.nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center}
+.nav button{padding:0}
+.nav span{text-align:center;font-size:14px;color:var(--mute)}
+.hint{font-size:14px;color:var(--mute)}
+@media(min-width:768px){dialog{margin:auto;max-width:800px;border-radius:22px}dialog[open]{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}dialog .pic{height:100%;min-height:480px}dialog .grab{display:none}dialog .body{align-content:center;padding:28px}}
+
+/* score */
+.scoreband{background:var(--wine);color:#fff4f0}
+.scoreband .wrap{display:grid;gap:14px}
+.big{font:800 clamp(72px,24vw,140px)/.9 "Bodoni Moda",Georgia,serif;color:var(--gold2)}
+.big small{font-size:.35em;color:#f3d6de}
+.scoreband p{color:#f3d6de;max-width:600px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border-radius:999px;padding:5px 11px;font-size:13.5px;background:rgba(255,255,255,.1);color:#f3d6de}
+.chip.hit{background:var(--gold);color:#2a0a16;font-weight:700}
+@media(min-width:768px){.scoreband .wrap{grid-template-columns:auto minmax(0,1fr);gap:20px 48px;align-items:center}}
+
+/* final */
+.podium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.win{grid-column:1/-1;background:var(--wine);color:#fff4f0;border-radius:20px;overflow:hidden;display:grid}
+.win .pic{aspect-ratio:1}
+.win .txt{padding:16px 18px 20px;display:grid;gap:6px}
+.win h3{font-size:clamp(30px,8vw,44px);font-weight:800}
+.win p{color:#f3d6de}
+.pod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pod .meta{padding:10px}
+.pod .meta p:first-child{color:light-dark(var(--wine),var(--gold2));font-weight:700}
+.mine{box-shadow:0 0 0 3px var(--gold)}
+@media(min-width:768px){.podium{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.win{grid-template-columns:minmax(200px,300px) minmax(0,1fr);align-items:center}.win .pic{aspect-ratio:auto;height:100%;min-height:320px}.win .txt{padding:28px}}
+.split{display:grid;gap:32px}
+@media(min-width:860px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:56px}}
+.bars{display:grid;gap:12px;margin-top:16px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:15px}
+.track{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.track i{display:block;height:100%;background:light-dark(var(--wine),#d9466f);border-radius:99px}
+.bar.tot .track i{background:var(--gold)}
+.bar b{text-align:right}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th,td{text-align:left;padding:11px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right}
+td.p{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.me td{background:var(--soft);font-weight:700}
+
+/* regie */
+.regie{border-top:1px dashed var(--line)}
+.regie summary{cursor:pointer;font:800 22px "Bodoni Moda",serif;min-height:48px;display:flex;align-items:center}
+.regie .in{display:grid;gap:16px;margin-top:10px}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:0 14px}
+.ticks label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.ticks input{min-height:0;width:22px;height:22px;flex:none;accent-color:var(--wine)}
+.ranks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px 16px}
+.ranks label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.regie .row{display:flex;flex-wrap:wrap;gap:10px}
+
+footer{background:var(--wine2);color:#e9c7d1;font-size:14px}
+footer .wrap{display:grid;gap:8px}
+#msg{position:fixed;left:50%;bottom:calc(var(--dock) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:calc(100vw - 32px);z-index:30;text-align:center}
+#msg.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="r1">
+    <div class="brand"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M3 20 1 5l7 7 7-11 7 11 7-7-2 15Z" fill="#e2b24c"/></svg>Pronos Miss France</div>
+    <button class="me" id="mebtn" data-go="pseudo" hidden></button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+</div></header>
+<main id="main"></main>
+<div id="regie"></div>
+<footer class="band"><div class="wrap">
+  <p>Barème : 1 point par Miss de ton top 12 retenue par le jury, 2 points par finaliste trouvée dans ton top 5, 5 points si ta favorite est couronnée. Total sur 27.</p>
+  <p>Candidates de l'élection du 12 décembre 2026 (Miss France 2027). Âges, tailles et métiers d'après la fiche TF1 Pro relayée par paillettes-et-mauvaise-foi.fr. Photos officielles : Sipa pour TF1.</p>
+  <p id="mode">Connexion à la partie partagée…</p>
+</div></footer>
+<div class="dock" id="dock" hidden></div>
+<dialog id="fiche" aria-label="Fiche candidate"></dialog>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script>
+{
+const DATA = [
+  ['alsace','Alsace','Chiara Blazevic',24,'1,76 m','Formation en management et marketing'],
+  ['aquitaine','Aquitaine','Solène Videau',22,'1,74 m','Bachelor stylisme, mode et luxe'],
+  ['auvergne','Auvergne','Lina Berthelier',24,'1,73 m','Master commerce, alternante ingénieure d\'affaires'],
+  ['bourgogne','Bourgogne','Ilona Perrot',23,'1,76 m','Infirmière en psychiatrie'],
+  ['bretagne','Bretagne','Margot Ferré-Bernard',21,'1,71 m','Étudiante en droit'],
+  ['centre','Centre-Val de Loire','Justine Bourrelier',26,'1,76 m','Responsable marketing en restauration rapide'],
+  ['champagne','Champagne-Ardenne','Céline Leduc',24,'1,83 m','Master enseignement'],
+  ['corse','Corse','Satine Nomary',20,'1,76 m','Hôtesse de l\'air'],
+  ['cotedazur','Côte d\'Azur','May Haoues',19,'1,74 m','Étudiante en école de commerce'],
+  ['franchecomte','Franche-Comté','Emma Ninot',21,'1,74 m','Infirmière et sauveteuse en mer'],
+  ['guadeloupe','Guadeloupe','Julia Désirée',21,'1,81 m','Conseillère parfums et cosmétiques'],
+  ['guyane','Guyane','Sandra Justine',23,'1,77 m','Infirmière coordinatrice en petite enfance'],
+  ['idf','Île-de-France','Camilla Alash',24,'1,81 m','Étudiante en journalisme'],
+  ['languedoc','Languedoc','Candice Gauch',29,'1,76 m','Consultante en organisation'],
+  ['limousin','Limousin','Élise Escuriol',23,'1,74 m','Diplômée en gestion d\'entreprise'],
+  ['lorraine','Lorraine','Léane Froment',21,'1,72 m','Étudiante en BTS commerce'],
+  ['martinique','Martinique','Maureen-Alycia Lucéa-Merlin',24,'1,76 m','Responsable hébergement en Ehpad'],
+  ['mayotte','Mayotte','Emma Saïd Issouf',24,'1,76 m','Diplômée en lettres modernes'],
+  ['midipyrenees','Midi-Pyrénées','Carla Rachail',23,'1,73 m','Diplômée en management du sport'],
+  ['nord','Nord-Pas-de-Calais','Shana Mendes',19,'1,75 m','Étudiante en langues étrangères appliquées'],
+  ['normandie','Normandie','Pauline Gourlez',22,'1,71 m','Comptable'],
+  ['caledonie','Nouvelle-Calédonie','Lana Prost',18,'1,75 m','Étudiante et animatrice radio'],
+  ['paysdeloire','Pays de la Loire','Maëlle Hamon',23,'1,72 m','Éducatrice scolaire et AESH'],
+  ['picardie','Picardie','Marie Villez',26,'1,73 m','Étudiante en master communication'],
+  ['poitou','Poitou-Charentes','Mandy Goudal',38,'1,74 m','Gérante d\'une boutique de robes de mariée'],
+  ['provence','Provence','Ophélie Vitalbo',28,'1,71 m','Kinésithérapeute en santé de la femme'],
+  ['reunion','Réunion','Laëtitia Roguet',21,'1,72 m','Étudiante en pharmacie'],
+  ['rhonealpes','Rhône-Alpes','Julia Grid-Costantino',23,'1,74 m','Cheffe de projet en laboratoire pharmaceutique'],
+  ['roussillon','Roussillon','Juliette Gauthier',23,'1,74 m','Kinésithérapeute'],
+  ['stmartin','Saint-Martin et Saint-Barthélemy','Naïla Parotte',22,'1,83 m','Manager dans le secteur automobile'],
+  ['tahiti','Tahiti','Leia Diard',23,'1,72 m','Professeure de danse tahitienne']
+];
+const STAGE = `<svg viewBox="0 0 400 340" role="img" aria-label="Une couronne dorée posée sur un coussin de velours, sous les projecteurs">
+  <defs>
+    <linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dd98" stop-opacity=".55"/><stop offset="1" stop-color="#f7dd98" stop-opacity="0"/></linearGradient>
+    <linearGradient id="au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f9e4a8"/><stop offset=".5" stop-color="#e2b24c"/><stop offset="1" stop-color="#a87418"/></linearGradient>
+    <linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3204e"/><stop offset="1" stop-color="#5a0b24"/></linearGradient>
+    <linearGradient id="cur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a061a"/><stop offset=".5" stop-color="#7d1236"/><stop offset="1" stop-color="#3a061a"/></linearGradient>
+  </defs>
+  <path d="M120 0h40L250 300H30Z" fill="url(#sp)"/><path d="M240 0h40l90 300H150Z" fill="url(#sp)" opacity=".8"/>
+  <ellipse cx="200" cy="312" rx="190" ry="26" fill="#2a0414" opacity=".55"/>
+  <path d="M0 0h70c-6 80-2 200 18 340H0Z" fill="url(#cur)"/><path d="M14 0v340M36 0c-4 100-2 220 12 340M56 0c-4 90 0 210 20 340" stroke="#2a0414" stroke-width="3" opacity=".5" fill="none"/>
+  <path d="M400 0h-70c6 80 2 200-18 340h88Z" fill="url(#cur)"/><path d="M386 0v340M364 0c4 100 2 220-12 340M344 0c4 90 0 210-20 340" stroke="#2a0414" stroke-width="3" opacity=".5" fill="none"/>
+  <ellipse cx="200" cy="292" rx="96" ry="12" fill="#1c020c" opacity=".55"/>
+  <path d="M110 262c0-22 40-30 90-30s90 8 90 30-40 30-90 30-90-8-90-30Z" fill="url(#cu)"/>
+  <path d="M120 255c20-12 140-12 160 0" stroke="#e57b9c" stroke-width="3" fill="none" opacity=".6"/>
+  <path d="M112 268l-8 22M288 268l8 22" stroke="#e2b24c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M128 246 116 142l34 46 18-74 32 58 32-58 18 74 34-46-12 104Z" fill="url(#au)"/>
+  <path d="M200 172l32-58 18 74 34-46-12 104h-72Z" fill="#7a4f0e" opacity=".22"/>
+  <path d="M116 142l34 46 18-74 32 58 32-58 18 74 34-46" stroke="#fff3c4" stroke-width="2" fill="none" opacity=".7"/>
+  <rect x="124" y="222" width="152" height="28" rx="6" fill="url(#au)"/>
+  <rect x="124" y="222" width="152" height="5" rx="2" fill="#fff3c4" opacity=".6"/>
+  <circle cx="116" cy="140" r="8" fill="#fff6e8"/><circle cx="168" cy="112" r="8" fill="#fff6e8"/><circle cx="232" cy="112" r="8" fill="#fff6e8"/><circle cx="284" cy="140" r="8" fill="#fff6e8"/>
+  <circle cx="200" cy="100" r="11" fill="#fff6e8"/><circle cx="197" cy="97" r="3" fill="#fff"/>
+  <ellipse cx="200" cy="236" rx="11" ry="9" fill="#c2184f"/><ellipse cx="160" cy="236" rx="7" ry="6" fill="#f4e7ff"/><ellipse cx="240" cy="236" rx="7" ry="6" fill="#f4e7ff"/>
+  <path d="M200 196l7 14-7 10-7-10Z" fill="#c2184f"/>
+  <g fill="#fff3c4"><path d="M88 70l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path d="M318 46l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/><path d="M300 190l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path d="M96 200l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></g>
+</svg>`;
+const SIL = '<svg class="sil" viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M50 14c-15 0-23 11-22 26 1 12-4 22-9 30 8 2 17 1 23-3h16c6 4 15 5 23 3-5-8-10-18-9-30 1-15-7-26-22-26Z" fill="rgba(20,0,8,.35)"/><ellipse cx="50" cy="42" rx="14" ry="17" fill="rgba(255,236,240,.30)"/><path d="M12 110c3-24 18-36 38-36s35 12 38 36Z" fill="rgba(255,236,240,.24)"/></svg>';
+const CROWN = '<svg viewBox="0 0 30 22" aria-hidden="true"><path d="M3 20 1 5l7 7 7-11 7 11 7-7-2 15Z" fill="currentColor"/></svg>';
+const esc = s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const norm = s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const CANDS = DATA.map(([id,region,name,age,height,job],i)=>({id,region,name,age,height,job,h:290+(i*37)%110,photo:'img/'+id+'.jpg'}));
+const byId = Object.fromEntries(CANDS.map(c=>[c.id,c]));
+const pic = (c,lazy=true)=>SIL+(c.photo?`<img src="${esc(c.photo)}" alt="Portrait de ${esc(c.name)}, Miss ${esc(c.region)}"${lazy?' loading="lazy"':''}>`:`<span class="sash">Miss ${esc(c.region)}</span>`);
+const RANKS = ['Miss France 2027','1re dauphine','2e dauphine','3e dauphine','4e dauphine'];
+const STEPS = [['pseudo','Pseudo'],['top12','Top 12'],['top5','Top 5'],['final','Résultat']];
+const LS = 'pronos-miss:';
+const lsGet = (k,d)=>{try{return JSON.parse(localStorage.getItem(LS+k))??d}catch(e){return d}};
+const lsSet = (k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+const BLANK_ME = ()=>({pseudo:'',top12:[],top5:[],fav:null,v12:false,v5:false});
+const BLANK_OFF = ()=>({stage:'top12',top12:[],rank:[]});
+
+let me = Object.assign(BLANK_ME(), lsGet('me',{}));
+let off = Object.assign(BLANK_OFF(), lsGet('off',{}));
+let players = {}, uid = null, db = null, admin = false, online = false, view = null, q = '', seg = 'all', ficheId = null;
+
+const $ = s=>document.querySelector(s);
+const main = $('#main'), dock = $('#dock'), fiche = $('#fiche');
+
+function toast(t){const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('show'),2600)}
+
+/* stage helpers */
+const current = ()=>(!me.pseudo||view==='pseudo')?'pseudo':off.stage;
+const N = ()=>off.stage==='top5'?5:12;
+const SEL = ()=>N()===12?me.top12:me.top5;
+const DONE = ()=>N()===12?me.v12:me.v5;
+const picking = ()=>{const v=current();return v==='top12'||v==='top5'};
+
+/* scoring */
+const n1 = p=>p.v12?p.top12.filter(id=>off.top12.includes(id)).length:0;
+const n2 = p=>p.v5?p.top5.filter(id=>off.rank.includes(id)).length*2:0;
+const bon = p=>p.v5&&p.fav&&p.fav===off.rank[0]?5:0;
+const tot = p=>n1(p)+(off.stage==='final'?n2(p)+bon(p):0);
+
+/* saving: one write at a time per doc */
+function writer(path,get,key){let busy=false,again=false;return async function save(){lsSet(key,get());if(!db)return;if(busy){again=true;return}busy=true;try{await db.doc(path()).set(get())}catch(e){toast('Enregistrement refusé : '+(e&&e.message||'erreur'))}busy=false;if(again){again=false;save()}}}
+const saveMe = writer(()=>'players/'+uid,()=>({...me,uid,at:Date.now()}),'me');
+const saveOff = writer(()=>'official/results',()=>off,'off');
+
+function render(){
+  const v = current(), idx = STEPS.findIndex(s=>s[0]===v);
+  $('#steps').innerHTML = STEPS.map(([k,l],i)=>`<li class="${i===idx?'on':i<idx?'done':''}"${i===idx?' aria-current="step"':''}>${l}</li>`).join('');
+  const mb = $('#mebtn'); mb.hidden = !me.pseudo||v==='pseudo'; mb.textContent = me.pseudo; mb.setAttribute('aria-label','Modifier ton pseudo, '+me.pseudo); mb.title='Modifier ton pseudo';
+  main.innerHTML = v==='pseudo'?pseudoView():v==='top12'?pickView(12):v==='top5'?note1View()+pickView(5):finalView();
+  if(v==='pseudo') $('#fp').addEventListener('submit',onPseudo);
+  const qi=$('#q'); if(qi){qi.value=q;qi.addEventListener('input',()=>{q=qi.value;filter()})}
+  if(picking()) refresh(); else {renderDock(); if(fiche.open) fiche.close()}
+  renderBoard(); renderRegie();
+}
+
+function pseudoView(){
+  return `<section class="hero band"><div class="stage">${STAGE}</div>
+    <div class="txt">
+      <p class="kick">Le jeu des pronostics · samedi 12 décembre</p>
+      <h1>Qui sera Miss France 2027&nbsp;?</h1>
+      <p class="lead">Fais ton top 12 parmi les 31 candidates, découvre ta note après le choix du jury, puis mise sur ton top 5 et ta favorite.</p>
+      <form id="fp"><label for="pseudo">Ton pseudo</label>
+        <input id="pseudo" maxlength="24" autocomplete="nickname" enterkeyhint="go" required value="${esc(me.pseudo)}" placeholder="Ex. ReineDeLaSoirée">
+        <button class="gold">${me.pseudo?'Valider mon pseudo':'Entrer en scène'}</button>
+      </form>
+    </div></section>
+  <section class="band"><div class="wrap rules">
+    <div class="rule"><b>12 pts</b><h3>Ton top 12</h3><p>Avant le verdict du jury, choisis 12 Miss. Un point par Miss vue juste.</p></div>
+    <div class="rule"><b>10 pts</b><h3>Ton top 5</h3><p>Parmi les 12 retenues, garde tes 5 finalistes. Deux points par finaliste trouvée.</p></div>
+    <div class="rule"><b>+5</b><h3>Ta couronne</h3><p>Désigne ta Miss France : cinq points de bonus si elle est élue.</p></div>
+  </div></section>`;
+}
+
+function cardHTML(c,n){
+  return `<article class="card" data-card="${c.id}" data-s="${esc(norm(c.region+' '+c.name))}">
+    <button class="pic" data-info="${c.id}" style="--h:${c.h}" aria-label="Voir la fiche de ${esc(c.name)}, Miss ${esc(c.region)}">${pic(c)}<span class="rk" hidden></span></button>
+    ${n===5?`<button class="crownbtn" data-fav="${c.id}" hidden>${CROWN}</button>`:''}
+    <div class="meta"><h3>${esc(c.region)}</h3><p>${esc(c.name)} · ${c.age} ans</p></div>
+    <button class="pick" data-pick="${c.id}">Choisir</button>
+  </article>`;
+}
+
+function pickView(n){
+  const pool = n===12?CANDS:off.top12.map(id=>byId[id]).filter(Boolean);
+  return `<section class="band"><div class="wrap">
+      <h2>${n===12?'Ton top 12':'Ton top 5'}</h2>
+      <p class="sub">${n===12?'Touche une photo pour voir sa fiche, puis choisis tes 12 Miss. Tu peux changer d\'avis jusqu\'à l\'annonce du jury.':'Voici les 12 Miss retenues par le jury. Garde-en 5, puis touche la couronne de celle que tu vois gagner.'}</p>
+      ${n===12?`<div class="tools"><input id="q" type="search" enterkeyhint="search" placeholder="Chercher une région ou un prénom" aria-label="Chercher une candidate">
+        <div class="seg" role="group" aria-label="Filtrer"><button data-seg="all">Toutes (31)</button><button data-seg="mine" id="segmine">Ma sélection</button></div></div>`:'<div style="height:16px"></div>'}
+      <div class="grid">${pool.map(c=>cardHTML(c,n)).join('')}</div>
+      <p id="noresult" class="empty" hidden></p>
+    </div></section>`;
+}
+
+/* patch the cards in place: no image reload on each tap */
+function refresh(){
+  const n=N(), sel=SEL(), done=DONE();
+  document.querySelectorAll('[data-card]').forEach(el=>{
+    const id=el.dataset.card, i=sel.indexOf(id), on=i>-1;
+    el.classList.toggle('sel',on);
+    const rk=el.querySelector('.rk'); rk.hidden=!on; rk.textContent=on?i+1:'';
+    const b=el.querySelector('.pick'); b.textContent=on?'Retirer':'Choisir'; b.classList.toggle('on',on); b.disabled=done||(!on&&sel.length>=n);
+    b.setAttribute('aria-label',(on?'Retirer ':'Choisir ')+byId[id].name);
+    const cb=el.querySelector('.crownbtn');
+    if(cb){const f=me.fav===id;cb.hidden=!on;cb.disabled=done;cb.classList.toggle('on',f);cb.setAttribute('aria-pressed',f);cb.setAttribute('aria-label',(f?'Ta favorite : ':'Couronner ')+byId[id].name)}
+  });
+  document.querySelectorAll('[data-seg]').forEach(b=>b.classList.toggle('on',b.dataset.seg===seg));
+  const sm=$('#segmine'); if(sm) sm.textContent='Ma sélection ('+me.top12.length+')';
+  filter(); renderDock(); if(fiche.open) renderFiche();
+}
+
+function filter(){
+  const t=norm(q.trim()), sel=SEL(); let shown=0;
+  document.querySelectorAll('[data-card]').forEach(c=>{const ok=(!t||c.dataset.s.includes(t))&&(seg==='all'||sel.includes(c.dataset.card));c.hidden=!ok;if(ok)shown++});
+  const e=$('#noresult'); if(e){e.hidden=shown>0;e.textContent=seg==='mine'&&!t?'Tu n\'as encore choisi personne.':'Aucune candidate ne correspond.'}
+}
+
+function renderDock(){
+  if(!picking()){dock.hidden=true;dock.innerHTML='';return}
+  const n=N(), sel=SEL(), done=DONE(), ready=sel.length===n&&(n===12||!!me.fav);
+  const avs=Array.from({length:n},(_,i)=>{const c=byId[sel[i]];return c?`<button class="av full${n===5&&me.fav===c.id?' fav':''}" data-info="${c.id}" aria-label="Fiche de ${esc(c.name)}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc(c.region.slice(0,2))}</button>`:`<span class="av" aria-hidden="true">${i+1}</span>`}).join('');
+  const msg = done?`Top ${n} enregistré`:ready?'Prêt à valider':sel.length===n?'Couronne ta favorite':`Encore ${n-sel.length} à choisir`;
+  dock.hidden=false;
+  dock.innerHTML=`<div class="in"><div class="avs">${avs}</div>
+    <div class="cnt"><b>${sel.length}<small> / ${n}</small></b><span>${msg}</span></div>
+    ${done?`<button class="ghost" data-go="edit">Modifier</button>`:`<button class="gold" data-go="validate" ${ready?'':'disabled'}>Valider</button>`}</div>`;
+}
+
+function pool(){return off.stage==='top5'?off.top12.slice():CANDS.map(c=>c.id)}
+function openFiche(id){ficheId=id;renderFiche();if(!fiche.open)fiche.showModal();fiche.scrollTop=0}
+function renderFiche(){
+  const c=byId[ficheId]; if(!c) return;
+  const n=N(), sel=SEL(), done=DONE(), on=sel.includes(c.id), p=pool(), i=p.indexOf(c.id);
+  const canPick=picking()&&i>-1, full=!on&&sel.length>=n, fav=me.fav===c.id;
+  fiche.innerHTML=`<div class="pic" style="--h:${c.h}" id="fpic"><span class="grab" aria-hidden="true"></span>${pic(c,false)}<button class="x" data-go="close" aria-label="Fermer la fiche">×</button></div>
+    <div class="body">
+      <div><h2>Miss ${esc(c.region)}</h2><p class="kick" style="margin-top:6px;font-size:18px">${esc(c.name)}</p></div>
+      <dl><dt>Âge</dt><dd>${c.age} ans</dd><dt>Taille</dt><dd>${esc(c.height)}</dd><dt>Activité</dt><dd>${esc(c.job)}</dd></dl>
+      ${canPick?`<div class="acts${n===5&&on?' two':''}">
+        <button data-pick="${c.id}" class="${on?'ghost':'gold'}" ${done||full?'disabled':''}>${on?'Retirer':'Ajouter à mon top '+n}</button>
+        ${n===5&&on?`<button data-fav="${c.id}" class="${fav?'gold':''}" ${done?'disabled':''} aria-pressed="${fav}">${fav?'Ta favorite':'Couronner'}</button>`:''}
+      </div>${done?`<p class="hint">Ton top ${n} est validé : touche « Modifier » en bas pour le changer.</p>`:full?`<p class="hint">Ton top ${n} est complet : retire une Miss pour en ajouter une autre.</p>`:''}`:''}
+      <div class="nav"><button class="ghost" data-nav="-1" ${i<=0?'disabled':''} aria-label="Candidate précédente">‹</button><span>${i>-1?`${i+1} / ${p.length} · glisse la photo`:''}</span><button class="ghost" data-nav="1" ${i<0||i>=p.length-1?'disabled':''} aria-label="Candidate suivante">›</button></div>
+    </div>`;
+}
+function navFiche(d){const p=pool(),i=p.indexOf(ficheId),j=i+d;if(i>-1&&j>=0&&j<p.length){ficheId=p[j];renderFiche()}}
+
+function note1View(){
+  const s = n1(me);
+  return `<section class="band scoreband"><div class="wrap">
+    <div class="big">${s}<small> / 12</small></div>
+    <div style="display:grid;gap:10px"><h2>Ta première note</h2>
+      <p>${me.v12?(s>=8?'Bel œil : tu as senti le jury.':s>=5?'Pas mal, la suite peut tout changer.':'Le jury n\'a pas suivi ton cœur. Rattrape-toi sur le top 5.'):'Tu n\'avais pas validé de top 12 : zéro point sur cette étape, mais le top 5 reste ouvert.'}</p>
+      <div class="chips">${off.top12.map(id=>{const c=byId[id];if(!c)return'';const hit=me.v12&&me.top12.includes(id);return `<span class="chip${hit?' hit':''}">${esc(c.region)}${hit?' · trouvée':''}</span>`}).join('')}</div>
+    </div></div></section>
+    <section class="band" style="padding-bottom:0"><div class="wrap"><h2>Classement après le top 12</h2><div id="board"></div></div></section>`;
+}
+
+function finalView(){
+  const r = off.rank.map(id=>byId[id]).filter(Boolean), w = r[0];
+  const a=n1(me),b=n2(me),c=bon(me),t=a+b+c;
+  const bar=(l,v,m,cls='')=>`<div class="bar ${cls}"><span>${l}</span><div class="track"><i style="width:${m?v/m*100:0}%"></i></div><b>${v} / ${m}</b></div>`;
+  const mine = id=>me.top5.includes(id)?' mine':'';
+  return `<section class="band"><div class="wrap">
+    <h2>Le verdict</h2>
+    <div class="podium">
+      ${w?`<div class="win${mine(w.id)}"><div class="pic" style="--h:${w.h}">${pic(w,false)}</div>
+        <div class="txt"><p class="kick">Miss France 2027</p><h3>Miss ${esc(w.region)}</h3><p>${esc(w.name)} · ${w.age} ans · ${esc(w.job)}</p>
+        <p style="margin-top:6px;font-weight:700;color:var(--gold2)">${me.fav===w.id?'Tu l\'avais couronnée : +5 points.':me.top5.includes(w.id)?'Elle était dans ton top 5.':'Elle n\'était pas dans ton top 5.'}</p></div></div>`:''}
+      ${r.slice(1).map((c,i)=>`<div class="pod${mine(c.id)}"><div class="pic" style="--h:${c.h}">${pic(c)}</div><div class="meta"><p>${RANKS[i+1]}</p><h3>${esc(c.region)}</h3><p>${esc(c.name)}</p></div></div>`).join('')}
+    </div>
+  </div></section>
+  <section class="band" style="background:var(--soft)"><div class="wrap split">
+    <div><h2>Ta note : ${t} / 27</h2>
+      <div class="bars">${bar('Top 12',a,12)}${bar('Top 5',b,10)}${bar('Couronne',c,5)}${bar('Total',t,27,'tot')}</div></div>
+    <div><h2>Classement</h2><div id="board"></div></div>
+  </div></section>`;
+}
+
+function renderBoard(){
+  const el = $('#board'); if(!el) return;
+  const list = Object.values(online?players:{local:me}).filter(p=>p&&p.pseudo);
+  if(online&&me.pseudo&&!list.some(p=>p.uid===uid)) list.push({...me,uid});
+  const fin = off.stage==='final';
+  list.sort((x,y)=>tot(y)-tot(x)||String(x.pseudo).localeCompare(y.pseudo));
+  if(!list.length){el.innerHTML='<p class="empty">Aucun joueur pour l\'instant.</p>';return}
+  let rank=0,prev=null;
+  el.innerHTML = `<table><thead><tr><th>#</th><th>Joueur</th><th class="n">Top 12</th>${fin?'<th class="n">Top 5</th><th class="n">Total</th>':''}</tr></thead><tbody>${list.map((p,i)=>{const s=tot(p);if(s!==prev){rank=i+1;prev=s}const isMe=online?p.uid===uid:true;return `<tr class="${isMe?'me':''}"><td>${rank}</td><td class="p">${esc(p.pseudo)}</td><td class="n">${n1(p)}</td>${fin?`<td class="n">${n2(p)+bon(p)}</td><td class="n"><b>${s}</b></td>`:''}</tr>`}).join('')}</tbody></table>`;
+}
+
+function renderRegie(){
+  const el = $('#regie');
+  if(!admin){el.innerHTML=fb?`<section class="band regie"><div class="wrap"><button class="ghost" data-go="orga">Accès organisateur</button></div></section>`:'';return}
+  const wasOpen = el.querySelector('details')?.open;
+  const fin = off.stage==='final';
+  el.innerHTML = `<section class="band regie"><div class="wrap"><details ${wasOpen?'open':''}><summary>Régie de l'organisateur</summary><div class="in">
+    <p class="note">${online?'Les joueurs voient chaque étape quand tu la publies.':'Mode démo : sans partie partagée, la régie ne change que cet appareil.'} Étape en cours : <b>${({top12:'pronos du top 12',top5:'pronos du top 5',final:'résultat publié'})[off.stage]}</b>.</p>
+    <h3>Les 12 retenues par le jury (${off.top12.length} / 12)</h3>
+    <div class="ticks">${CANDS.map(c=>`<label><input type="checkbox" data-off="${c.id}" ${off.top12.includes(c.id)?'checked':''} ${off.stage!=='top12'||(!off.top12.includes(c.id)&&off.top12.length>=12)?'disabled':''}>${esc(c.region)}</label>`).join('')}</div>
+    <div class="row">${off.stage==='top12'?`<button data-pub="top5" ${off.top12.length===12?'':'disabled'}>Publier le top 12 officiel</button>`:`<button class="ghost" data-pub="top12">Rouvrir les pronos du top 12</button>`}</div>
+    ${off.stage!=='top12'?`<h3>Classement final</h3>
+    <div class="ranks">${RANKS.map((l,i)=>`<label for="rk${i}">${l}<select id="rk${i}" data-rank="${i}" ${fin?'disabled':''}><option value="">—</option>${off.top12.map(id=>`<option value="${id}" ${off.rank[i]===id?'selected':''}>Miss ${esc(byId[id].region)}</option>`).join('')}</select></label>`).join('')}</div>
+    <div class="row">${fin?`<button class="ghost" data-pub="top5">Rouvrir les pronos du top 5</button>`:`<button class="gold" data-pub="final">Publier le résultat final</button>`}</div>`:''}
+    ${fb?`<div class="row"><button class="ghost" data-go="logout">Quitter la régie</button></div>`:''}
+  </div></details></div></section>`;
+}
+
+function onPseudo(e){
+  e.preventDefault();
+  const v = $('#pseudo').value.trim().slice(0,24);
+  if(!v) return;
+  me.pseudo=v; view=null; saveMe(); render(); scrollTo(0,0);
+}
+
+function pick(id){
+  const n=N(), arr=SEL();
+  if(DONE()) return;
+  const i=arr.indexOf(id);
+  if(i>-1){arr.splice(i,1);if(n===5&&me.fav===id)me.fav=null}
+  else if(arr.length<n){arr.push(id);if(arr.length===n)toast(n===12?'Top 12 complet : valide-le en bas.':'Top 5 complet : pose ta couronne.')}
+  saveMe(); refresh();
+}
+
+function validate(){
+  const n=N();
+  if(n===12&&me.top12.length===12) me.v12=true;
+  if(n===5&&me.top5.length===5&&me.fav) me.v5=true;
+  saveMe(); refresh(); toast('C\'est enregistré !');
+}
+
+function publish(st){
+  if(st==='top5'&&off.top12.length!==12) return toast('Coche exactement 12 Miss.');
+  if(st==='final'){
+    const r=off.rank.slice(0,5);
+    if(r.length<5||r.some(x=>!x)||new Set(r).size!==5) return toast('Attribue les 5 places à 5 Miss différentes.');
+  }
+  if(st==='top5') off.rank=off.rank.filter(id=>off.top12.includes(id));
+  off.stage=st; saveOff(); render(); toast('Étape publiée.');
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const d=b.dataset;
+  if(d.pick) pick(d.pick);
+  else if(d.fav){if(DONE())return;me.fav=me.fav===d.fav?null:d.fav;saveMe();refresh()}
+  else if(d.info) openFiche(d.info);
+  else if(d.nav) navFiche(+d.nav);
+  else if(d.seg){seg=d.seg;refresh();window.scrollTo({top:$('.tools').getBoundingClientRect().top+scrollY-12})}
+  else if(d.go==='validate') validate();
+  else if(d.go==='edit'){if(off.stage==='top5')me.v5=false;else me.v12=false;saveMe();refresh()}
+  else if(d.go==='pseudo'){view='pseudo';render();scrollTo(0,0)}
+  else if(d.go==='close') fiche.close();
+  else if(d.pub) publish(d.pub);
+  else if(d.go==='orga') orgaLogin();
+  else if(d.go==='logout') orgaLogout();
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.off){const id=t.dataset.off;off.top12=t.checked?[...new Set([...off.top12,id])]:off.top12.filter(x=>x!==id);saveOff();renderRegie();}
+  else if(t.dataset.rank){const r=off.rank.slice();r[+t.dataset.rank]=t.value||null;off.rank=r;saveOff();}
+});
+fiche.addEventListener('click',e=>{if(e.target===fiche)fiche.close()});
+fiche.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')navFiche(-1);if(e.key==='ArrowRight')navFiche(1)});
+let sx=null,sy=0;
+fiche.addEventListener('touchstart',e=>{if(!e.target.closest('#fpic'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+fiche.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)navFiche(dx<0?1:-1);else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)fiche.close()},{passive:true});
+const dockRO = new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',(dock.hidden?0:dock.offsetHeight)+'px'));
+dockRO.observe(dock);
+
+/* GitHub Pages : config web du projet Firebase (publique par conception, la sécurité passe par les règles Firestore) */
+const FIREBASE = null;
+
+function goLocal(why,demo){
+  online=false; admin=!!demo;
+  $('#mode').textContent=why+' Tes choix restent sur cet appareil.';
+  render();
+}
+
+function attach(adapter,id,isAdmin){
+  db=adapter; uid=id; online=true; admin=isAdmin;
+  off=BLANK_OFF();
+  const slow=setTimeout(()=>{$('#mode').textContent='La partie partagée met du temps à répondre…'},10000);
+  let mineLoaded=false;
+  db.doc('official/results').onSnapshot(s=>{clearTimeout(slow);const prev=off.stage;off=Object.assign(BLANK_OFF(),s.exists?s.data():{});if(view==='pseudo'&&prev===off.stage){renderRegie();return}render()},()=>{});
+  db.collection('players').onSnapshot(s=>{
+    clearTimeout(slow);
+    players={}; s.docs.forEach(x=>{const p=x.data();players[p.uid||x.id]=p});
+    if(!mineLoaded&&!(s.metadata&&s.metadata.fromCache)){
+      mineLoaded=true;
+      const mine=players[uid];
+      if(mine){me=Object.assign(BLANK_ME(),{pseudo:mine.pseudo,top12:[...(mine.top12||[])],top5:[...(mine.top5||[])],fav:mine.fav||null,v12:!!mine.v12,v5:!!mine.v5});lsSet('me',me);if(view!=='pseudo')render();}
+      else if(me.pseudo) saveMe();
+    }
+    const k=Object.keys(players).length;
+    $('#mode').textContent='Partie partagée : '+k+' joueur'+(k>1?'s':'')+' inscrit'+(k>1?'s':'')+'.';
+    renderBoard();
+  },()=>{toast('Lecture du classement refusée.')});
+  render();
+}
+
+async function connectClaude(c){
+  let d=null,u=null;
+  try{[d,u]=await Promise.all([c.use('db'),c.use('user')])}catch(e){}
+  if(!d||!u) return goLocal('Mode hors ligne : partie partagée indisponible.',true);
+  let id=null; try{id=await u.id()}catch(e){}
+  if(!id) return goLocal('Mode hors ligne : connecte-toi à Claude pour jouer avec les autres.',true);
+  let adm=false; try{adm=!!(await u.canEdit())}catch(e){}
+  attach(d,id,adm);
+}
+
+let fb=null;
+async function connectFirebase(){
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  try{
+    const [A,U,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=A.initializeApp(FIREBASE), auth=U.getAuth(app), store=F.getFirestore(app);
+    fb={auth,U,F,store};
+    const cur=await new Promise(res=>{const un=U.onAuthStateChanged(auth,x=>{un();res(x)})});
+    const user=cur||(await U.signInAnonymously(auth)).user;
+    const wrap=x=>({id:x.id,exists:x.exists(),data:()=>x.data()});
+    const adapter={
+      doc:p=>({set:d=>F.setDoc(F.doc(store,p),d),onSnapshot:(cb,err)=>F.onSnapshot(F.doc(store,p),x=>cb(wrap(x)),err)}),
+      collection:p=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(store,p),q=>cb({docs:q.docs.map(wrap),metadata:q.metadata}),err)})
+    };
+    attach(adapter,user.uid,!user.isAnonymous);
+  }catch(e){goLocal('Connexion à la partie partagée impossible.',false)}
+}
+async function orgaLogin(){
+  if(!fb) return toast('Partie partagée indisponible.');
+  try{
+    const old=uid;
+    await fb.U.signInWithPopup(fb.auth,new fb.U.GoogleAuthProvider());
+    if(old) try{await fb.F.deleteDoc(fb.F.doc(fb.store,'players/'+old))}catch(e){}
+    location.reload();
+  }catch(e){toast('Connexion organisateur annulée.')}
+}
+async function orgaLogout(){try{await fb.U.signOut(fb.auth)}catch(e){}location.reload()}
+
+function connect(){
+  const c=window.claude;
+  if(c&&c.use) return connectClaude(c);
+  if(FIREBASE) return connectFirebase();
+  goLocal('Partie partagée bientôt disponible.',false);
+}
+
+render();
+connect();
+}
+</script>
+</body>
+</html>
