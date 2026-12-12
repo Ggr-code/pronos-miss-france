@@ -530,7 +530,14 @@ const dockRO = new ResizeObserver(()=>document.documentElement.style.setProperty
 dockRO.observe(dock);
 
 /* GitHub Pages : config web du projet Firebase (publique par conception, la sécurité passe par les règles Firestore) */
-const FIREBASE = null;
+const FIREBASE = {
+  apiKey: "AIzaSyCq3ZRUHoY8i5u3CgLWjcS5pqI4VY94-qU",
+  authDomain: "miss2026-95ee1.firebaseapp.com",
+  projectId: "miss2026-95ee1",
+  storageBucket: "miss2026-95ee1.firebasestorage.app",
+  messagingSenderId: "791242840518",
+  appId: "1:791242840518:web:91d52e5af09c68afd0bac7"
+};
 
 function goLocal(why,demo){
   online=false; admin=!!demo;

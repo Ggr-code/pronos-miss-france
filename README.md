@@ -24,7 +24,7 @@ Sans Firebase, la page fonctionne mais chaque joueur garde ses choix sur son té
 4. **Authentication → Paramètres → Domaines autorisés** : ajoute `ggr-code.github.io`.
 5. **Firestore Database → Créer une base de données**, en mode production, région `eur3 (europe-west)`.
 6. **Firestore → Règles** : colle le contenu de `firestore.rules` en remplaçant `TON_EMAIL_GOOGLE` par l'adresse Google de l'organisateur, puis **Publier**.
-7. Colle l'objet `firebaseConfig` à la place de `null` dans `const FIREBASE = null;` (fichier `index.html`), puis pousse.
+7. Colle l'objet `firebaseConfig` dans `const FIREBASE` (fichier `index.html`), puis pousse. (Fait pour le projet `miss2026-95ee1`.)
 
 ## Pendant la soirée
 
