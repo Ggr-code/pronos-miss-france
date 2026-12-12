@@ -104,10 +104,10 @@ function toast(t){const m=$('#msg');m.textContent=t;m.classList.add('show');clea
 
 /* scoring: same rules as the players page */
 const has12=p=>!!p.v12||(p.top12||[]).length===12;
-const has5=p=>!!p.v5||(p.top5||[]).length===5;
+const has5=p=>!!p.v5||(p.top5||[]).filter(Boolean).length===5;
 const n1=p=>has12(p)?p.top12.filter(id=>off.top12.includes(id)).length:0;
-const n2=p=>has5(p)?p.top5.filter(id=>off.rank.includes(id)).length*2:0;
-const bon=p=>has5(p)&&p.fav&&p.fav===off.rank[0]?5:0;
+const n2=p=>has5(p)?p.top5.filter(id=>id&&off.rank.includes(id)).length*2:0;
+const bon=p=>has5(p)&&p.top5[0]&&p.top5[0]===off.rank[0]?5:0;
 const tot=p=>n1(p)+(off.stage==='final'?n2(p)+bon(p):0);
 
 async function writeOff(patch,msg){

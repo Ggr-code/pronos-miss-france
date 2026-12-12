@@ -68,8 +68,8 @@ input,select{font-size:16px;min-height:48px;border-radius:14px;border:1.5px soli
 
 /* pick */
 .tools{display:grid;gap:10px;margin:18px 0 16px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px}
-.seg button{min-height:40px;background:transparent;color:var(--ink);font-weight:500;padding:0 10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:999px;padding:4px}
+.seg button{min-height:40px;background:transparent;color:var(--ink);font-weight:500;padding:0 6px;font-size:14px}
 .seg button.on{background:var(--card);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 @media(min-width:768px){.tools{grid-template-columns:minmax(0,420px) minmax(0,340px)}}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -81,15 +81,45 @@ input,select{font-size:16px;min-height:48px;border-radius:14px;border:1.5px soli
 .pic>svg.sil{position:absolute;inset:auto 0 0 0;width:100%;height:88%}
 .sash{position:absolute;left:-14%;right:-14%;top:60%;transform:rotate(-16deg);background:linear-gradient(#fffaf5,#f1dfe4);color:var(--wine);text-align:center;font:700 12.5px/1.2 "DM Sans",sans-serif;padding:6px 18%;box-shadow:0 3px 8px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk{position:absolute;top:8px;left:8px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#2a0a16;font:800 16px/32px "Bodoni Moda",serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.crownbtn{position:absolute;top:6px;right:6px;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:rgba(30,0,10,.55);color:var(--gold2);display:grid;place-items:center;z-index:1}
-.crownbtn svg{width:26px;height:20px}
-.crownbtn.on{background:var(--gold);color:#2a0a16;box-shadow:0 0 0 3px #fff}
 .meta{padding:10px 10px 2px;display:grid;gap:2px;flex:1;align-content:start}
 .meta h3{overflow-wrap:break-word;hyphens:auto}
 .meta p{font-size:13.5px;color:var(--mute);line-height:1.35}
 .pick{margin:8px 10px 10px}
 .pick.on{background:var(--soft);color:var(--ink)}
 .empty{color:var(--mute);padding:14px 0}
+.starbtn{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:rgba(30,0,10,.5);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;z-index:1}
+.starbtn.on{background:var(--gold);color:#2a0a16}
+.nt{font-size:13px!important;font-style:italic;color:var(--ink)!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px!important}
+.fhead{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.starbig{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:var(--soft);color:var(--mute);font-size:26px;flex:none}
+.starbig.on{background:var(--gold);color:#2a0a16}
+.notef{display:grid;gap:6px;font-weight:700;font-size:15px}
+.notef textarea{font:400 16px/1.4 "DM Sans",system-ui,sans-serif;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;resize:vertical;min-height:64px;width:100%}
+.notef small{font-weight:400;color:var(--mute);font-size:13px}
+.lbl{font-weight:700;font-size:15px;margin-bottom:8px}
+.rchips{display:flex;flex-wrap:wrap;gap:8px}
+.rchips button{min-height:44px;padding:0 14px;font-size:14.5px}
+.rankbox{display:grid;gap:8px;margin:18px 0 24px}
+.rankbox.dis .rrow{cursor:default}
+.rrow{display:grid;grid-template-columns:6.4em 52px minmax(0,1fr);align-items:center;gap:12px;min-height:70px;padding:8px 14px;border-radius:16px;background:var(--card);color:var(--ink);border:1.5px dashed var(--line);font-weight:500;text-align:left}
+.rrow.full{border:1.5px solid var(--gold)}
+.rrow .rl{font-weight:700;font-size:15px;line-height:1.2}
+.rrow.first .rl{color:light-dark(var(--wine),var(--gold2))}
+.rrow img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 12%}
+.rrow:not(.full) .rn{grid-column:2/-1}
+.rn{display:grid;line-height:1.25}.rn small{color:var(--mute);font-size:13.5px}
+@media(min-width:768px){.rankbox{grid-template-columns:repeat(5,minmax(0,1fr))}.rrow{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:14px 8px}.rrow img{width:84px;height:84px}.rrow:not(.full) .rn{grid-column:auto}}
+.sub2{margin:0 0 12px;font-size:20px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.th{position:relative;padding:0;min-height:0;border-radius:12px;overflow:hidden;background:var(--soft);color:var(--ink);border:2px solid transparent;display:grid;font-weight:500}
+.th img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 14%;display:block}
+.th span{font-size:12.5px;line-height:1.2;padding:6px 4px;text-align:center;min-height:2.7em;display:grid;place-items:center}
+.th.on{border-color:var(--gold);background:var(--gold);color:#2a0a16;font-weight:700}
+.th em{position:absolute;top:6px;left:6px;font-style:normal;font-weight:800;font-size:12px;background:var(--gold);color:#2a0a16;border-radius:999px;padding:2px 8px}
+.th i{position:absolute;top:4px;right:6px;font-style:normal;color:var(--gold);font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.phead{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.x2{width:44px;height:44px;min-height:0;padding:0;font-size:24px;font-weight:400}
 .closed{margin-top:14px;background:var(--wine);color:#fff4f0;border-radius:14px;padding:12px 16px;font-weight:500}
 
 /* dock */
@@ -124,7 +154,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:500}
 .nav button{padding:0}
 .nav span{text-align:center;font-size:14px;color:var(--mute)}
 .hint{font-size:14px;color:var(--mute)}
-@media(min-width:768px){dialog{margin:auto;max-width:800px;border-radius:22px}dialog[open]{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}dialog .pic{height:100%;min-height:480px}dialog .grab{display:none}dialog .body{align-content:center;padding:28px}}
+@media(min-width:768px){dialog{margin:auto;max-width:800px;border-radius:22px}#fiche[open]{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}dialog .pic{height:100%;min-height:480px}dialog .grab{display:none}dialog .body{align-content:center;padding:28px}}
 
 /* score */
 .scoreband{background:var(--wine);color:#fff4f0}
@@ -194,12 +224,13 @@ footer .wrap{display:grid;gap:8px}
 <main id="main"></main>
 <div id="regie"></div>
 <footer class="band"><div class="wrap">
-  <p>Barème : 1 point par Miss de ton top 12 retenue par le jury, 2 points par finaliste trouvée dans ton top 5, 5 points si ta favorite est couronnée. Total sur 27.</p>
+  <p>Barème : 1 point par Miss de ton top 12 retenue par le jury, 2 points par finaliste trouvée dans ton top 5, 5 points si ta Miss France est élue. Total sur 27.</p>
   <p>Candidates de l'élection du 12 décembre 2026 (Miss France 2027). Âges, tailles et métiers d'après la fiche TF1 Pro relayée par paillettes-et-mauvaise-foi.fr. Photos officielles : Sipa pour TF1.</p>
   <p id="mode">Connexion à la partie partagée…</p>
 </div></footer>
 <div class="dock" id="dock" hidden></div>
 <dialog id="fiche" aria-label="Fiche candidate"></dialog>
+<dialog id="picker" aria-label="Choisir une Miss pour ce rang"></dialog>
 <div id="msg" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
@@ -233,7 +264,6 @@ const STAGE = `<svg viewBox="0 0 400 340" role="img" aria-label="Une couronne do
   <g fill="#fff3c4"><path d="M88 70l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path d="M318 46l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/><path d="M300 190l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path d="M96 200l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></g>
 </svg>`;
 const SIL = '<svg class="sil" viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M50 14c-15 0-23 11-22 26 1 12-4 22-9 30 8 2 17 1 23-3h16c6 4 15 5 23 3-5-8-10-18-9-30 1-15-7-26-22-26Z" fill="rgba(20,0,8,.35)"/><ellipse cx="50" cy="42" rx="14" ry="17" fill="rgba(255,236,240,.30)"/><path d="M12 110c3-24 18-36 38-36s35 12 38 36Z" fill="rgba(255,236,240,.24)"/></svg>';
-const CROWN = '<svg viewBox="0 0 30 22" aria-hidden="true"><path d="M3 20 1 5l7 7 7-11 7 11 7-7-2 15Z" fill="currentColor"/></svg>';
 const esc = s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const norm = s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const CANDS = DATA.map(([id,region,name,age,height,job],i)=>({id,region,name,age,height,job,h:290+(i*37)%110,photo:'img/'+id+'.jpg'}));
@@ -252,25 +282,34 @@ let off = Object.assign(BLANK_OFF(), lsGet('off',{}));
 let players = {}, uid = null, db = null, admin = false, online = false, view = null, q = '', seg = 'all', ficheId = null;
 
 const $ = s=>document.querySelector(s);
-const main = $('#main'), dock = $('#dock'), fiche = $('#fiche');
+const main = $('#main'), dock = $('#dock'), fiche = $('#fiche'), picker = $('#picker');
 
 function toast(t){const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('show'),2600)}
 
 /* stage helpers */
 const current = ()=>(!me.pseudo||view==='pseudo')?'pseudo':off.stage;
 const N = ()=>off.stage==='top5'?5:12;
-const SEL = ()=>N()===12?me.top12:me.top5;
+const SEL = ()=>N()===12?me.top12:(me.top5||[]);
 const DONE = ()=>N()===12?me.v12:me.v5;
 const LOCK = ()=>!!off.lock;
 const picking = ()=>{const v=current();return v==='top12'||v==='top5'};
+const RSHORT = ['MF','1re','2e','3e','4e'];
+const filled5 = ()=>(me.top5||[]).filter(Boolean).length;
+const COUNT = ()=>N()===12?me.top12.length:filled5();
 
-/* scoring */
+/* étoiles et remarques : personnelles, gardées sur ce téléphone */
+let stars = lsGet('stars',[]), notes = lsGet('notes',{});
+function toggleStar(id){const i=stars.indexOf(id);if(i>-1)stars.splice(i,1);else stars.push(id);lsSet('stars',stars);refresh()}
+function setNote(id,v){if(v.trim())notes[id]=v.slice(0,300);else delete notes[id];clearTimeout(setNote.t);setNote.t=setTimeout(()=>lsSet('notes',notes),300);paintNote(id)}
+function paintNote(id){document.querySelectorAll(`[data-nt="${id}"]`).forEach(p=>{const t=notes[id]||'';p.hidden=!t;p.textContent=t?'« '+t+' »':''})}
+
+/* scoring : top 5 = tableau ordonné [Miss France, 1re … 4e dauphine] */
 /* un top complet compte, même sans avoir touché « Valider » avant la fermeture des votes */
 const has12 = p=>!!p.v12||(p.top12||[]).length===12;
-const has5 = p=>!!p.v5||(p.top5||[]).length===5;
+const has5 = p=>!!p.v5||(p.top5||[]).filter(Boolean).length===5;
 const n1 = p=>has12(p)?p.top12.filter(id=>off.top12.includes(id)).length:0;
-const n2 = p=>has5(p)?p.top5.filter(id=>off.rank.includes(id)).length*2:0;
-const bon = p=>has5(p)&&p.fav&&p.fav===off.rank[0]?5:0;
+const n2 = p=>has5(p)?p.top5.filter(id=>id&&off.rank.includes(id)).length*2:0;
+const bon = p=>has5(p)&&p.top5[0]&&p.top5[0]===off.rank[0]?5:0;
 const tot = p=>n1(p)+(off.stage==='final'?n2(p)+bon(p):0);
 
 /* saving: one write at a time per doc */
@@ -285,7 +324,7 @@ function render(){
   main.innerHTML = v==='pseudo'?pseudoView():v==='top12'?pickView(12):v==='top5'?note1View()+pickView(5):finalView();
   if(v==='pseudo') $('#fp').addEventListener('submit',onPseudo);
   const qi=$('#q'); if(qi){qi.value=q;qi.addEventListener('input',()=>{q=qi.value;filter()})}
-  if(picking()) refresh(); else {renderDock(); if(fiche.open) fiche.close()}
+  if(picking()) refresh(); else {renderDock(); if(fiche.open) fiche.close(); if(picker.open) picker.close()}
   renderBoard(); renderRegie();
 }
 
@@ -294,7 +333,7 @@ function pseudoView(){
     <div class="txt">
       <p class="kick">Le jeu des pronostics · samedi 12 décembre</p>
       <h1>Qui sera Miss France 2027&nbsp;?</h1>
-      <p class="lead">Fais ton top 12 parmi les 31 candidates, découvre ta note après le choix du jury, puis mise sur ton top 5 et ta favorite.</p>
+      <p class="lead">Fais ton top 12 parmi les 31 candidates, découvre ta note après le choix du jury, puis classe ton top 5.</p>
       <form id="fp"><label for="pseudo">Ton pseudo</label>
         <input id="pseudo" maxlength="24" autocomplete="nickname" enterkeyhint="go" required value="${esc(me.pseudo)}" placeholder="Ex. ReineDeLaSoirée">
         <button class="gold">${me.pseudo?'Valider mon pseudo':'Entrer en scène'}</button>
@@ -302,16 +341,16 @@ function pseudoView(){
     </div></section>
   <section class="band"><div class="wrap rules">
     <div class="rule"><b>12 pts</b><h3>Ton top 12</h3><p>Avant le verdict du jury, choisis 12 Miss. Un point par Miss vue juste.</p></div>
-    <div class="rule"><b>10 pts</b><h3>Ton top 5</h3><p>Parmi les 12 retenues, garde tes 5 finalistes. Deux points par finaliste trouvée.</p></div>
-    <div class="rule"><b>+5</b><h3>Ta couronne</h3><p>Désigne ta Miss France : cinq points de bonus si elle est élue.</p></div>
+    <div class="rule"><b>10 pts</b><h3>Ton top 5</h3><p>Parmi les 12 retenues, classe tes 5 finalistes. Deux points par finaliste trouvée.</p></div>
+    <div class="rule"><b>+5</b><h3>Ta Miss France</h3><p>Celle que tu classes première rapporte cinq points de bonus si elle est élue.</p></div>
   </div></section>`;
 }
 
-function cardHTML(c,n){
+function cardHTML(c){
   return `<article class="card" data-card="${c.id}" data-s="${esc(norm(c.region+' '+c.name))}">
     <button class="pic" data-info="${c.id}" style="--h:${c.h}" aria-label="Voir la fiche de ${esc(c.name)}, Miss ${esc(c.region)}">${pic(c)}<span class="rk" hidden></span></button>
-    ${n===5?`<button class="crownbtn" data-fav="${c.id}" hidden>${CROWN}</button>`:''}
-    <div class="meta"><h3>${esc(c.region)}</h3><p>${esc(c.name)} · ${c.age} ans</p></div>
+    <button class="starbtn" data-star="${c.id}" aria-pressed="false" aria-label="Étoile pour ${esc(c.name)}">★</button>
+    <div class="meta"><h3>${esc(c.region)}</h3><p>${esc(c.name)} · ${c.age} ans</p><p class="nt" data-nt="${c.id}" hidden></p></div>
     <button class="pick" data-pick="${c.id}">Choisir</button>
   </article>`;
 }
@@ -320,47 +359,58 @@ function pickView(n){
   const pool = n===12?CANDS:off.top12.map(id=>byId[id]).filter(Boolean);
   return `<section class="band"><div class="wrap">
       <h2>${n===12?'Ton top 12':'Ton top 5'}</h2>
-      <p class="sub">${n===12?'Touche une photo pour voir sa fiche, puis choisis tes 12 Miss. Tu peux changer d\'avis jusqu\'à l\'annonce du jury.':'Voici les 12 Miss retenues par le jury. Garde-en 5, puis touche la couronne de celle que tu vois gagner.'}</p>
+      <p class="sub">${n===12?'Touche une photo pour voir sa fiche et noter ta remarque. Mets une étoile aux Miss qui te plaisent, puis choisis tes 12. Tu peux changer d\'avis jusqu\'à la fermeture des votes.':'Voici les 12 Miss retenues par le jury. Touche chaque rang pour y placer une Miss, de ta Miss France à ta 4e dauphine.'}</p>
       ${LOCK()?`<p class="closed">Les votes du top ${n} sont fermés : on attend le verdict du jury.</p>`:''}
       ${n===12?`<div class="tools"><input id="q" type="search" enterkeyhint="search" placeholder="Chercher une région ou un prénom" aria-label="Chercher une candidate">
-        <div class="seg" role="group" aria-label="Filtrer"><button data-seg="all">Toutes (31)</button><button data-seg="mine" id="segmine">Ma sélection</button></div></div>`:'<div style="height:16px"></div>'}
-      <div class="grid">${pool.map(c=>cardHTML(c,n)).join('')}</div>
+        <div class="seg" role="group" aria-label="Filtrer"><button data-seg="all">Toutes (31)</button><button data-seg="star" id="segstar">Étoilées</button><button data-seg="mine" id="segmine">Mon top</button></div></div>`
+      :`<div class="rankbox" id="rankbox"></div><h3 class="sub2">Les 12 retenues</h3>`}
+      <div class="grid">${pool.map(cardHTML).join('')}</div>
       <p id="noresult" class="empty" hidden></p>
     </div></section>`;
 }
 
 /* patch the cards in place: no image reload on each tap */
 function refresh(){
-  const n=N(), sel=SEL(), done=DONE();
+  const n=N(), sel=SEL(), done=DONE(), lk=LOCK();
   document.querySelectorAll('[data-card]').forEach(el=>{
     const id=el.dataset.card, i=sel.indexOf(id), on=i>-1;
     el.classList.toggle('sel',on);
-    const rk=el.querySelector('.rk'); rk.hidden=!on; rk.textContent=on?i+1:'';
-    const b=el.querySelector('.pick'); b.textContent=on?'Retirer':'Choisir'; b.classList.toggle('on',on); b.disabled=done||LOCK()||(!on&&sel.length>=n);
-    b.setAttribute('aria-label',(on?'Retirer ':'Choisir ')+byId[id].name);
-    const cb=el.querySelector('.crownbtn');
-    if(cb){const f=me.fav===id;cb.hidden=!on;cb.disabled=done||LOCK();cb.classList.toggle('on',f);cb.setAttribute('aria-pressed',f);cb.setAttribute('aria-label',(f?'Ta favorite : ':'Couronner ')+byId[id].name)}
+    const rk=el.querySelector('.rk'); rk.hidden=!on; rk.textContent=on?(n===5?RSHORT[i]:i+1):'';
+    const b=el.querySelector('.pick'); b.classList.toggle('on',on);
+    if(n===12){b.textContent=on?'Retirer':'Choisir';b.disabled=done||lk||(!on&&sel.length>=12);b.setAttribute('aria-label',(on?'Retirer ':'Choisir ')+byId[id].name)}
+    else{b.textContent=on?RANKS[i]:'Classer';b.disabled=done||lk;b.setAttribute('aria-label',(on?'Changer la place de ':'Classer ')+byId[id].name)}
+    const s=stars.includes(id), st=el.querySelector('.starbtn'); st.classList.toggle('on',s); st.setAttribute('aria-pressed',s);
+    paintNote(id);
   });
   document.querySelectorAll('[data-seg]').forEach(b=>b.classList.toggle('on',b.dataset.seg===seg));
-  const sm=$('#segmine'); if(sm) sm.textContent='Ma sélection ('+me.top12.length+')';
-  filter(); renderDock(); if(fiche.open) renderFiche();
+  const sm=$('#segmine'); if(sm) sm.textContent='Mon top ('+me.top12.length+')';
+  const ss=$('#segstar'); if(ss) ss.textContent='Étoilées ('+stars.length+')';
+  renderRankbox(); filter(); renderDock();
+  if(fiche.open) renderFiche();
+  if(picker.open) renderPicker();
+}
+
+function renderRankbox(){
+  const box=$('#rankbox'); if(!box) return;
+  const t=me.top5||[], dis=DONE()||LOCK();
+  box.classList.toggle('dis',dis);
+  box.innerHTML=RANKS.map((l,i)=>{const c=byId[t[i]];return `<button class="rrow${c?' full':''}${i===0?' first':''}" data-slot="${i}" aria-label="${l} : ${c?esc(c.name):'à choisir'}"><span class="rl">${l}</span>${c?`<img src="${esc(c.photo)}" alt=""><span class="rn"><b>${esc(c.region)}</b><small>${esc(c.name)}</small></span>`:'<span class="rn"><small>Touche pour choisir</small></span>'}</button>`}).join('');
 }
 
 function filter(){
   const t=norm(q.trim()), sel=SEL(); let shown=0;
-  document.querySelectorAll('[data-card]').forEach(c=>{const ok=(!t||c.dataset.s.includes(t))&&(seg==='all'||sel.includes(c.dataset.card));c.hidden=!ok;if(ok)shown++});
-  const e=$('#noresult'); if(e){e.hidden=shown>0;e.textContent=seg==='mine'&&!t?'Tu n\'as encore choisi personne.':'Aucune candidate ne correspond.'}
+  document.querySelectorAll('[data-card]').forEach(c=>{const id=c.dataset.card;const ok=(!t||c.dataset.s.includes(t))&&(seg==='all'||(seg==='star'?stars.includes(id):sel.includes(id)));c.hidden=!ok;if(ok)shown++});
+  const e=$('#noresult'); if(e){e.hidden=shown>0;e.textContent=t?'Aucune candidate ne correspond.':seg==='star'?'Aucune étoile pour l\'instant : touche ★ sur une photo.':'Tu n\'as encore choisi personne.'}
 }
 
 function renderDock(){
   if(!picking()){dock.hidden=true;dock.innerHTML='';return}
-  const n=N(), sel=SEL(), done=DONE(), ready=sel.length===n&&(n===12||!!me.fav);
-  const avs=Array.from({length:n},(_,i)=>{const c=byId[sel[i]];return c?`<button class="av full${n===5&&me.fav===c.id?' fav':''}" data-info="${c.id}" aria-label="Fiche de ${esc(c.name)}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc(c.region.slice(0,2))}</button>`:`<span class="av" aria-hidden="true">${i+1}</span>`}).join('');
-  const lk=LOCK();
-  const msg = lk?'Votes fermés, place au jury':done?`Top ${n} enregistré`:ready?'Prêt à valider':sel.length===n?'Couronne ta favorite':`Encore ${n-sel.length} à choisir`;
+  const n=N(), sel=SEL(), done=DONE(), cnt=COUNT(), ready=cnt===n, lk=LOCK();
+  const avs=Array.from({length:n},(_,i)=>{const c=byId[sel[i]];return c?`<button class="av full${n===5&&i===0?' fav':''}" data-info="${c.id}" aria-label="Fiche de ${esc(c.name)}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc(c.region.slice(0,2))}</button>`:`<span class="av" aria-hidden="true">${n===5?RSHORT[i]:i+1}</span>`}).join('');
+  const msg = lk?'Votes fermés, place au jury':done?`Top ${n} enregistré`:ready?'Prêt à valider':`Encore ${n-cnt} à ${n===5?'classer':'choisir'}`;
   dock.hidden=false;
   dock.innerHTML=`<div class="in"><div class="avs">${avs}</div>
-    <div class="cnt"><b>${sel.length}<small> / ${n}</small></b><span>${msg}</span></div>
+    <div class="cnt"><b>${cnt}<small> / ${n}</small></b><span>${msg}</span></div>
     ${lk?'':done?`<button class="ghost" data-go="edit">Modifier</button>`:`<button class="gold" data-go="validate" ${ready?'':'disabled'}>Valider</button>`}</div>`;
 }
 
@@ -368,21 +418,47 @@ function pool(){return off.stage==='top5'?off.top12.slice():CANDS.map(c=>c.id)}
 function openFiche(id){ficheId=id;renderFiche();if(!fiche.open)fiche.showModal();fiche.scrollTop=0}
 function renderFiche(){
   const c=byId[ficheId]; if(!c) return;
-  const n=N(), sel=SEL(), done=DONE(), on=sel.includes(c.id), p=pool(), i=p.indexOf(c.id);
-  const canPick=picking()&&i>-1&&!LOCK(), full=!on&&sel.length>=n, fav=me.fav===c.id;
+  const n=N(), sel=SEL(), done=DONE(), lk=LOCK(), on=sel.includes(c.id), p=pool(), i=p.indexOf(c.id);
+  const canPick=picking()&&i>-1&&!lk, full=n===12&&!on&&sel.length>=12, st=stars.includes(c.id);
+  const keep=document.activeElement&&document.activeElement.id==='note';
+  const hintDone=`<p class="hint">Ton top ${n} est validé : touche « Modifier » en bas pour le changer.</p>`;
+  let acts='';
+  if(canPick&&n===12) acts=`<div class="acts"><button data-pick="${c.id}" class="${on?'ghost':'gold'}" ${done||full?'disabled':''}>${on?'Retirer de mon top 12':'Ajouter à mon top 12'}</button></div>${done?hintDone:full?'<p class="hint">Ton top 12 est complet : retire une Miss pour en ajouter une autre.</p>':''}`;
+  if(canPick&&n===5){const r=sel.indexOf(c.id);acts=`<div><p class="lbl">Sa place dans ton classement</p><div class="rchips">${RANKS.map((l,k)=>`<button class="${r===k?'gold':'ghost'}" data-place="${k}" ${done?'disabled':''} aria-pressed="${r===k}">${l}</button>`).join('')}${r>-1?`<button class="ghost" data-place="-1" ${done?'disabled':''}>Retirer</button>`:''}</div></div>${done?hintDone:''}`}
   fiche.innerHTML=`<div class="pic" style="--h:${c.h}" id="fpic"><span class="grab" aria-hidden="true"></span>${pic(c,false)}<button class="x" data-go="close" aria-label="Fermer la fiche">×</button></div>
     <div class="body">
-      <div><h2>Miss ${esc(c.region)}</h2><p class="kick" style="margin-top:6px;font-size:18px">${esc(c.name)}</p></div>
+      <div class="fhead"><div><h2>Miss ${esc(c.region)}</h2><p class="kick" style="margin-top:6px;font-size:18px">${esc(c.name)}</p></div>
+        <button class="starbig${st?' on':''}" data-star="${c.id}" aria-pressed="${st}" aria-label="${st?'Retirer l\'étoile':'Mettre une étoile'}">★</button></div>
       <dl><dt>Âge</dt><dd>${c.age} ans</dd><dt>Taille</dt><dd>${esc(c.height)}</dd><dt>Activité</dt><dd>${esc(c.job)}</dd></dl>
-      ${canPick?`<div class="acts${n===5&&on?' two':''}">
-        <button data-pick="${c.id}" class="${on?'ghost':'gold'}" ${done||full?'disabled':''}>${on?'Retirer':'Ajouter à mon top '+n}</button>
-        ${n===5&&on?`<button data-fav="${c.id}" class="${fav?'gold':''}" ${done?'disabled':''} aria-pressed="${fav}">${fav?'Ta favorite':'Couronner'}</button>`:''}
-      </div>${done?`<p class="hint">Ton top ${n} est validé : touche « Modifier » en bas pour le changer.</p>`:full?`<p class="hint">Ton top ${n} est complet : retire une Miss pour en ajouter une autre.</p>`:''}`:''}
-      ${picking()&&LOCK()?'<p class="hint">Les votes sont fermés.</p>':''}
+      <label class="notef" for="note">Ta remarque<textarea id="note" rows="2" maxlength="300" placeholder="Ex. très à l'aise à l'oral, robe sublime…">${esc(notes[c.id]||'')}</textarea><small>Gardée sur ce téléphone, visible par toi seulement.</small></label>
+      ${acts}
+      ${picking()&&lk?'<p class="hint">Les votes sont fermés.</p>':''}
       <div class="nav"><button class="ghost" data-nav="-1" ${i<=0?'disabled':''} aria-label="Candidate précédente">‹</button><span>${i>-1?`${i+1} / ${p.length} · glisse la photo`:''}</span><button class="ghost" data-nav="1" ${i<0||i>=p.length-1?'disabled':''} aria-label="Candidate suivante">›</button></div>
     </div>`;
+  const ta=$('#note'); ta.addEventListener('input',()=>setNote(c.id,ta.value));
+  if(keep){ta.focus();const L=ta.value.length;ta.setSelectionRange(L,L)}
 }
 function navFiche(d){const p=pool(),i=p.indexOf(ficheId),j=i+d;if(i>-1&&j>=0&&j<p.length){ficheId=p[j];renderFiche()}}
+
+/* top 5 : choisir la Miss d'un rang */
+let pickSlot=0;
+function openPicker(i){if(DONE())return toast('Ton top 5 est validé : touche « Modifier » pour le changer.');if(LOCK())return toast('Les votes sont fermés.');pickSlot=i;renderPicker();if(!picker.open)picker.showModal();picker.scrollTop=0}
+function renderPicker(){
+  const t=me.top5||[];
+  picker.innerHTML=`<div class="body"><div class="phead"><div><p class="kick">Ton classement</p><h2>${RANKS[pickSlot]}</h2></div><button class="ghost x2" data-go="pclose" aria-label="Fermer">×</button></div>
+    <div class="pgrid">${off.top12.map(id=>{const c=byId[id];if(!c)return'';const r=t.indexOf(id);return `<button class="th${r===pickSlot?' on':''}" data-put="${id}" aria-label="Miss ${esc(c.region)}, ${esc(c.name)}${r>-1?', '+RANKS[r]:''}"><img src="${esc(c.photo)}" alt=""><span>${esc(c.region)}</span>${r>-1&&r!==pickSlot?`<em>${RSHORT[r]}</em>`:''}${stars.includes(id)?'<i aria-hidden="true">★</i>':''}</button>`}).join('')}</div>
+    ${t[pickSlot]?'<button class="ghost" data-put="">Vider ce rang</button>':''}
+    <p class="hint">Choisir une Miss déjà classée échange les deux places.</p></div>`;
+}
+function place(id,pos){
+  if(!id||DONE()||LOCK()) return;
+  const t=[0,1,2,3,4].map(k=>(me.top5||[])[k]||null), cur=t.indexOf(id);
+  if(pos<0){if(cur>-1)t[cur]=null}
+  else{const other=t[pos];t[pos]=id;if(cur>-1&&cur!==pos)t[cur]=other}
+  me.top5=t; me.fav=t[0]; saveMe(); refresh();
+  if(pos>=0&&t.every(Boolean)) toast('Classement complet : valide-le en bas.');
+}
+
 
 function note1View(){
   const s = n1(me);
@@ -399,19 +475,19 @@ function finalView(){
   const r = off.rank.map(id=>byId[id]).filter(Boolean), w = r[0];
   const a=n1(me),b=n2(me),c=bon(me),t=a+b+c;
   const bar=(l,v,m,cls='')=>`<div class="bar ${cls}"><span>${l}</span><div class="track"><i style="width:${m?v/m*100:0}%"></i></div><b>${v} / ${m}</b></div>`;
-  const mine = id=>me.top5.includes(id)?' mine':'';
+  const mine = id=>(me.top5||[]).includes(id)?' mine':'';
   return `<section class="band"><div class="wrap">
     <h2>Le verdict</h2>
     <div class="podium">
       ${w?`<div class="win${mine(w.id)}"><div class="pic" style="--h:${w.h}">${pic(w,false)}</div>
         <div class="txt"><p class="kick">Miss France 2027</p><h3>Miss ${esc(w.region)}</h3><p>${esc(w.name)} · ${w.age} ans · ${esc(w.job)}</p>
-        <p style="margin-top:6px;font-weight:700;color:var(--gold2)">${me.fav===w.id?'Tu l\'avais couronnée : +5 points.':me.top5.includes(w.id)?'Elle était dans ton top 5.':'Elle n\'était pas dans ton top 5.'}</p></div></div>`:''}
+        <p style="margin-top:6px;font-weight:700;color:var(--gold2)">${(me.top5||[])[0]===w.id?'Tu l\'avais classée Miss France : +5 points.':(me.top5||[]).includes(w.id)?'Elle était dans ton top 5.':'Elle n\'était pas dans ton top 5.'}</p></div></div>`:''}
       ${r.slice(1).map((c,i)=>`<div class="pod${mine(c.id)}"><div class="pic" style="--h:${c.h}">${pic(c)}</div><div class="meta"><p>${RANKS[i+1]}</p><h3>${esc(c.region)}</h3><p>${esc(c.name)}</p></div></div>`).join('')}
     </div>
   </div></section>
   <section class="band" style="background:var(--soft)"><div class="wrap split">
     <div><h2>Ta note : ${t} / 27</h2>
-      <div class="bars">${bar('Top 12',a,12)}${bar('Top 5',b,10)}${bar('Couronne',c,5)}${bar('Total',t,27,'tot')}</div></div>
+      <div class="bars">${bar('Top 12',a,12)}${bar('Top 5',b,10)}${bar('Miss France',c,5)}${bar('Total',t,27,'tot')}</div></div>
     <div><h2>Classement</h2><div id="board"></div></div>
   </div></section>`;
 }
@@ -451,11 +527,11 @@ function onPseudo(e){
 }
 
 function pick(id){
-  const n=N(), arr=SEL();
+  if(N()!==12){openFiche(id);return}
   if(DONE()||LOCK()) return;
-  const i=arr.indexOf(id);
-  if(i>-1){arr.splice(i,1);if(n===5&&me.fav===id)me.fav=null}
-  else if(arr.length<n){arr.push(id);if(arr.length===n)toast(n===12?'Top 12 complet : valide-le en bas.':'Top 5 complet : pose ta couronne.')}
+  const arr=me.top12, i=arr.indexOf(id);
+  if(i>-1) arr.splice(i,1);
+  else if(arr.length<12){arr.push(id);if(arr.length===12)toast('Top 12 complet : valide-le en bas.')}
   saveMe(); refresh();
 }
 
@@ -463,7 +539,7 @@ function validate(){
   if(LOCK()) return;
   const n=N();
   if(n===12&&me.top12.length===12) me.v12=true;
-  if(n===5&&me.top5.length===5&&me.fav) me.v5=true;
+  if(n===5&&filled5()===5) me.v5=true;
   saveMe(); refresh(); toast('C\'est enregistré !');
 }
 
@@ -481,7 +557,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||b.disabled) return;
   const d=b.dataset;
   if(d.pick) pick(d.pick);
-  else if(d.fav){if(DONE()||LOCK())return;me.fav=me.fav===d.fav?null:d.fav;saveMe();refresh()}
+  else if(d.star) toggleStar(d.star);
+  else if(d.slot) openPicker(+d.slot);
+  else if('put' in d){if(d.put)place(d.put,pickSlot);else place((me.top5||[])[pickSlot],-1);picker.close()}
+  else if(d.place) place(ficheId,+d.place);
+  else if(d.go==='pclose') picker.close();
   else if(d.info) openFiche(d.info);
   else if(d.nav) navFiche(+d.nav);
   else if(d.seg){seg=d.seg;refresh();window.scrollTo({top:$('.tools').getBoundingClientRect().top+scrollY-12})}
@@ -497,7 +577,8 @@ document.addEventListener('change',e=>{
   else if(t.dataset.rank){const r=off.rank.slice();r[+t.dataset.rank]=t.value||null;off.rank=r;saveOff();}
 });
 fiche.addEventListener('click',e=>{if(e.target===fiche)fiche.close()});
-fiche.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')navFiche(-1);if(e.key==='ArrowRight')navFiche(1)});
+picker.addEventListener('click',e=>{if(e.target===picker)picker.close()});
+fiche.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowLeft')navFiche(-1);if(e.key==='ArrowRight')navFiche(1)});
 let sx=null,sy=0;
 fiche.addEventListener('touchstart',e=>{if(!e.target.closest('#fpic'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 fiche.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)navFiche(dx<0?1:-1);else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)fiche.close()},{passive:true});
