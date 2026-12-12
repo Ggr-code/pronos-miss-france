@@ -10,10 +10,9 @@ service cloud.firestore {
 
     // État de la soirée, piloté depuis admin.html : étape (top12, top5, final) et blocage des votes.
     function offPath() { return /databases/$(database)/documents/official/results; }
-    function stage() { return exists(offPath()) ? get(offPath()).data.get('stage', 'top12') : 'top12'; }
-    function locked() { return exists(offPath()) ? get(offPath()).data.get('lock', false) : false; }
-    function open12() { return stage() == 'top12' && !locked(); }
-    function open5() { return stage() == 'top5' && !locked(); }
+    function offData() { return get(offPath()).data; }
+    function open12() { return exists(offPath()) == false || (offData().get('stage', 'top12') == 'top12' && offData().get('lock', false) == false); }
+    function open5() { return exists(offPath()) && offData().get('stage', 'top12') == 'top5' && offData().get('lock', false) == false; }
     function same(f) { return request.resource.data.get(f, null) == resource.data.get(f, null); }
 
     // Chaque joueur (connexion anonyme) écrit uniquement sa propre fiche ; tous les joueurs lisent le classement.
