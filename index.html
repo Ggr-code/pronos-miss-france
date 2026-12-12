@@ -594,12 +594,29 @@ function goLocal(why,demo){
   render();
 }
 
+/* remise à zéro : la régie change official/results.round ; chaque téléphone oublie alors ses choix (le pseudo reste) */
+function checkRound(){
+  const r=off.round||0, stored=lsGet('round',null);
+  if(stored===r) return false;
+  lsSet('round',r);
+  const had=me.top12.length||(me.top5||[]).some(Boolean)||stars.length||Object.keys(notes).length;
+  if(!had) return false;
+  me=Object.assign(BLANK_ME(),{pseudo:me.pseudo}); stars=[]; notes={};
+  lsSet('me',me); lsSet('stars',stars); lsSet('notes',notes);
+  if(me.pseudo) saveMe();
+  view=null; render(); toast('La partie a été remise à zéro.');
+  return true;
+}
+
 function attach(adapter,id,isAdmin){
   db=adapter; uid=id; online=true; admin=isAdmin;
   off=BLANK_OFF();
   const slow=setTimeout(()=>{$('#mode').textContent='La partie partagée met du temps à répondre…'},10000);
   let mineLoaded=false;
-  db.doc('official/results').onSnapshot(s=>{clearTimeout(slow);const prev=off.stage;off=Object.assign(BLANK_OFF(),s.exists?s.data():{});if(view==='pseudo'&&prev===off.stage){renderRegie();return}render()},()=>{});
+  db.doc('official/results').onSnapshot(s=>{
+    clearTimeout(slow);const prev=off.stage;off=Object.assign(BLANK_OFF(),s.exists?s.data():{});
+    if(!(s.metadata&&s.metadata.fromCache)&&checkRound()) return;
+    if(view==='pseudo'&&prev===off.stage){renderRegie();return}render()},()=>{});
   db.collection('players').onSnapshot(s=>{
     clearTimeout(slow);
     players={}; s.docs.forEach(x=>{const p=x.data();players[p.uid||x.id]=p});
@@ -635,7 +652,7 @@ async function connectFirebase(){
     fb={auth,U,F,store};
     const cur=await new Promise(res=>{const un=U.onAuthStateChanged(auth,x=>{un();res(x)})});
     const user=cur||(await U.signInAnonymously(auth)).user;
-    const wrap=x=>({id:x.id,exists:x.exists(),data:()=>x.data()});
+    const wrap=x=>({id:x.id,exists:x.exists(),data:()=>x.data(),metadata:x.metadata});
     const adapter={
       doc:p=>({set:d=>F.setDoc(F.doc(store,p),d),onSnapshot:(cb,err)=>F.onSnapshot(F.doc(store,p),x=>cb(wrap(x)),err)}),
       collection:p=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(store,p),q=>cb({docs:q.docs.map(wrap),metadata:q.metadata}),err)})

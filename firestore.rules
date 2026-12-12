@@ -19,7 +19,7 @@ service cloud.firestore {
     // Une fois les votes d'une étape bloqués ou l'étape passée, les choix de cette étape ne peuvent plus changer.
     match /players/{uid} {
       allow read: if request.auth != null;
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && (request.auth.uid == uid || isOrga());
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.size() < 20
         && (open12() || request.resource.data.get('top12', []).size() == 0)

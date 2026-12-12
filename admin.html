@@ -134,7 +134,7 @@ function render(){
   }
   renderStatus();
   const st=off.stage;
-  m.innerHTML=card12(st)+cardFinal(st)+cardBoard();
+  m.innerHTML=card12(st)+cardFinal(st)+cardBoard()+cardReset();
 }
 
 function renderStatus(){
@@ -190,6 +190,23 @@ function cardFinal(st){
   </section>`;
 }
 
+function cardReset(){
+  return `<section class="card"><h2>Remise à zéro</h2><p class="mute">Efface tous les joueurs et leurs choix, et revient au début : top 12, votes ouverts. Les téléphones oublient aussi leurs choix, remarques et étoiles ; les pseudos restent.</p>
+    ${pending==='reset'?confirmBox('reset','Tout effacer ? Cette action est définitive.','Tout effacer'):'<button class="danger wide" data-a="reset">Remettre la partie à zéro</button>'}</section>`;
+}
+
+async function resetAll(){
+  if(busy) return; busy=true; pending=null;
+  try{
+    const q=await F.getDocs(F.collection(store,'players'));
+    await Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)));
+    await F.setDoc(F.doc(store,'official/results'),{stage:'top12',top12:[],rank:[],lock:false,round:Date.now()});
+    sel12=[]; rank=[]; lsSet('sel12',sel12); lsSet('rank',rank);
+    toast('Partie remise à zéro.');
+  }catch(e){toast('Refusé : '+(e&&e.code||'erreur'))}
+  busy=false; render();
+}
+
 function cardBoard(){
   const list=Object.values(players).filter(p=>p&&p.pseudo).sort((a,b)=>tot(b)-tot(a)||String(a.pseudo).localeCompare(b.pseudo));
   const fin=off.stage==='final', show=off.stage!=='top12';
@@ -209,6 +226,7 @@ document.addEventListener('click',e=>{
   if(a==='val12'){if(!ok){pending='val12';render();return} return writeOff({stage:'top5',top12:sel12.slice(),rank:[],lock:false},'Top 12 publié, le top 5 est ouvert.')}
   if(a==='valF'){if(!ok){pending='valF';render();return} return writeOff({stage:'final',rank:rank.slice(0,5),lock:true},'Résultat final publié.')}
   if(a==='back12'){if(!ok){pending='back12';render();return} sel12=off.top12.slice();lsSet('sel12',sel12);return writeOff({stage:'top12',lock:true},'Retour au top 12.')}
+  if(a==='reset'){if(!ok){pending='reset';render();return} return resetAll()}
   if(a==='back5'){if(!ok){pending='back5';render();return} return writeOff({stage:'top5',lock:true},'Retour à la finale.')}
 });
 document.addEventListener('change',e=>{
