@@ -26,9 +26,14 @@ Sans Firebase, la page fonctionne mais chaque joueur garde ses choix sur son té
 6. **Firestore → Règles** : colle le contenu de `firestore.rules` en remplaçant `TON_EMAIL_GOOGLE` par l'adresse Google de l'organisateur, puis **Publier**.
 7. Colle l'objet `firebaseConfig` dans `const FIREBASE` (fichier `index.html`), puis pousse. (Fait pour le projet `miss2026-95ee1`.)
 
-## Pendant la soirée
+## Pendant la soirée : la régie
 
-En bas de la page, **Accès organisateur** ouvre une connexion Google. Avec le compte déclaré dans les règles, la régie apparaît :
-cocher les 12 Miss retenues → **Publier le top 12 officiel**, puis attribuer les 5 places → **Publier le résultat final**.
+Page organisateur : **https://ggr-code.github.io/pronos-miss-france/admin.html** (connexion Google avec le compte déclaré dans les règles).
+
+1. **Top 12** : au début de l'annonce du jury, **Bloquer les votes du top 12**. Touche les 12 Miss retenues, puis **Valider le top 12** : chaque joueur reçoit sa première note et le top 5 s'ouvre.
+2. **Finale** : **Bloquer les votes du top 5** avant le couronnement, attribue les 5 places, puis **Publier le résultat final**.
+
+Le blocage est appliqué aussi par les règles Firestore : une fois bloqué, aucun joueur ne peut plus modifier son choix, même en contournant la page.
+Un top complet compte même si le joueur n'a pas touché « Valider » avant le blocage.
 
 Données des candidates : fiche TF1 Pro relayée par paillettes-et-mauvaise-foi.fr. Photos officielles : Sipa pour TF1.

@@ -90,6 +90,7 @@ input,select{font-size:16px;min-height:48px;border-radius:14px;border:1.5px soli
 .pick{margin:8px 10px 10px}
 .pick.on{background:var(--soft);color:var(--ink)}
 .empty{color:var(--mute);padding:14px 0}
+.closed{margin-top:14px;background:var(--wine);color:#fff4f0;border-radius:14px;padding:12px 16px;font-weight:500}
 
 /* dock */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--wine2);color:#fff4f0;padding:10px var(--pad) max(12px,env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(20,0,8,.3)}
@@ -201,41 +202,10 @@ footer .wrap{display:grid;gap:8px}
 <dialog id="fiche" aria-label="Fiche candidate"></dialog>
 <div id="msg" role="status" aria-live="polite"></div>
 
+<script src="data.js"></script>
 <script>
 {
-const DATA = [
-  ['alsace','Alsace','Chiara Blazevic',24,'1,76 m','Formation en management et marketing'],
-  ['aquitaine','Aquitaine','Solène Videau',22,'1,74 m','Bachelor stylisme, mode et luxe'],
-  ['auvergne','Auvergne','Lina Berthelier',24,'1,73 m','Master commerce, alternante ingénieure d\'affaires'],
-  ['bourgogne','Bourgogne','Ilona Perrot',23,'1,76 m','Infirmière en psychiatrie'],
-  ['bretagne','Bretagne','Margot Ferré-Bernard',21,'1,71 m','Étudiante en droit'],
-  ['centre','Centre-Val de Loire','Justine Bourrelier',26,'1,76 m','Responsable marketing en restauration rapide'],
-  ['champagne','Champagne-Ardenne','Céline Leduc',24,'1,83 m','Master enseignement'],
-  ['corse','Corse','Satine Nomary',20,'1,76 m','Hôtesse de l\'air'],
-  ['cotedazur','Côte d\'Azur','May Haoues',19,'1,74 m','Étudiante en école de commerce'],
-  ['franchecomte','Franche-Comté','Emma Ninot',21,'1,74 m','Infirmière et sauveteuse en mer'],
-  ['guadeloupe','Guadeloupe','Julia Désirée',21,'1,81 m','Conseillère parfums et cosmétiques'],
-  ['guyane','Guyane','Sandra Justine',23,'1,77 m','Infirmière coordinatrice en petite enfance'],
-  ['idf','Île-de-France','Camilla Alash',24,'1,81 m','Étudiante en journalisme'],
-  ['languedoc','Languedoc','Candice Gauch',29,'1,76 m','Consultante en organisation'],
-  ['limousin','Limousin','Élise Escuriol',23,'1,74 m','Diplômée en gestion d\'entreprise'],
-  ['lorraine','Lorraine','Léane Froment',21,'1,72 m','Étudiante en BTS commerce'],
-  ['martinique','Martinique','Maureen-Alycia Lucéa-Merlin',24,'1,76 m','Responsable hébergement en Ehpad'],
-  ['mayotte','Mayotte','Emma Saïd Issouf',24,'1,76 m','Diplômée en lettres modernes'],
-  ['midipyrenees','Midi-Pyrénées','Carla Rachail',23,'1,73 m','Diplômée en management du sport'],
-  ['nord','Nord-Pas-de-Calais','Shana Mendes',19,'1,75 m','Étudiante en langues étrangères appliquées'],
-  ['normandie','Normandie','Pauline Gourlez',22,'1,71 m','Comptable'],
-  ['caledonie','Nouvelle-Calédonie','Lana Prost',18,'1,75 m','Étudiante et animatrice radio'],
-  ['paysdeloire','Pays de la Loire','Maëlle Hamon',23,'1,72 m','Éducatrice scolaire et AESH'],
-  ['picardie','Picardie','Marie Villez',26,'1,73 m','Étudiante en master communication'],
-  ['poitou','Poitou-Charentes','Mandy Goudal',38,'1,74 m','Gérante d\'une boutique de robes de mariée'],
-  ['provence','Provence','Ophélie Vitalbo',28,'1,71 m','Kinésithérapeute en santé de la femme'],
-  ['reunion','Réunion','Laëtitia Roguet',21,'1,72 m','Étudiante en pharmacie'],
-  ['rhonealpes','Rhône-Alpes','Julia Grid-Costantino',23,'1,74 m','Cheffe de projet en laboratoire pharmaceutique'],
-  ['roussillon','Roussillon','Juliette Gauthier',23,'1,74 m','Kinésithérapeute'],
-  ['stmartin','Saint-Martin et Saint-Barthélemy','Naïla Parotte',22,'1,83 m','Manager dans le secteur automobile'],
-  ['tahiti','Tahiti','Leia Diard',23,'1,72 m','Professeure de danse tahitienne']
-];
+const DATA = window.MISS_DATA;
 const STAGE = `<svg viewBox="0 0 400 340" role="img" aria-label="Une couronne dorée posée sur un coussin de velours, sous les projecteurs">
   <defs>
     <linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dd98" stop-opacity=".55"/><stop offset="1" stop-color="#f7dd98" stop-opacity="0"/></linearGradient>
@@ -275,7 +245,7 @@ const LS = 'pronos-miss:';
 const lsGet = (k,d)=>{try{return JSON.parse(localStorage.getItem(LS+k))??d}catch(e){return d}};
 const lsSet = (k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
 const BLANK_ME = ()=>({pseudo:'',top12:[],top5:[],fav:null,v12:false,v5:false});
-const BLANK_OFF = ()=>({stage:'top12',top12:[],rank:[]});
+const BLANK_OFF = ()=>({stage:'top12',top12:[],rank:[],lock:false});
 
 let me = Object.assign(BLANK_ME(), lsGet('me',{}));
 let off = Object.assign(BLANK_OFF(), lsGet('off',{}));
@@ -291,12 +261,16 @@ const current = ()=>(!me.pseudo||view==='pseudo')?'pseudo':off.stage;
 const N = ()=>off.stage==='top5'?5:12;
 const SEL = ()=>N()===12?me.top12:me.top5;
 const DONE = ()=>N()===12?me.v12:me.v5;
+const LOCK = ()=>!!off.lock;
 const picking = ()=>{const v=current();return v==='top12'||v==='top5'};
 
 /* scoring */
-const n1 = p=>p.v12?p.top12.filter(id=>off.top12.includes(id)).length:0;
-const n2 = p=>p.v5?p.top5.filter(id=>off.rank.includes(id)).length*2:0;
-const bon = p=>p.v5&&p.fav&&p.fav===off.rank[0]?5:0;
+/* un top complet compte, même sans avoir touché « Valider » avant la fermeture des votes */
+const has12 = p=>!!p.v12||(p.top12||[]).length===12;
+const has5 = p=>!!p.v5||(p.top5||[]).length===5;
+const n1 = p=>has12(p)?p.top12.filter(id=>off.top12.includes(id)).length:0;
+const n2 = p=>has5(p)?p.top5.filter(id=>off.rank.includes(id)).length*2:0;
+const bon = p=>has5(p)&&p.fav&&p.fav===off.rank[0]?5:0;
 const tot = p=>n1(p)+(off.stage==='final'?n2(p)+bon(p):0);
 
 /* saving: one write at a time per doc */
@@ -347,6 +321,7 @@ function pickView(n){
   return `<section class="band"><div class="wrap">
       <h2>${n===12?'Ton top 12':'Ton top 5'}</h2>
       <p class="sub">${n===12?'Touche une photo pour voir sa fiche, puis choisis tes 12 Miss. Tu peux changer d\'avis jusqu\'à l\'annonce du jury.':'Voici les 12 Miss retenues par le jury. Garde-en 5, puis touche la couronne de celle que tu vois gagner.'}</p>
+      ${LOCK()?`<p class="closed">Les votes du top ${n} sont fermés : on attend le verdict du jury.</p>`:''}
       ${n===12?`<div class="tools"><input id="q" type="search" enterkeyhint="search" placeholder="Chercher une région ou un prénom" aria-label="Chercher une candidate">
         <div class="seg" role="group" aria-label="Filtrer"><button data-seg="all">Toutes (31)</button><button data-seg="mine" id="segmine">Ma sélection</button></div></div>`:'<div style="height:16px"></div>'}
       <div class="grid">${pool.map(c=>cardHTML(c,n)).join('')}</div>
@@ -361,10 +336,10 @@ function refresh(){
     const id=el.dataset.card, i=sel.indexOf(id), on=i>-1;
     el.classList.toggle('sel',on);
     const rk=el.querySelector('.rk'); rk.hidden=!on; rk.textContent=on?i+1:'';
-    const b=el.querySelector('.pick'); b.textContent=on?'Retirer':'Choisir'; b.classList.toggle('on',on); b.disabled=done||(!on&&sel.length>=n);
+    const b=el.querySelector('.pick'); b.textContent=on?'Retirer':'Choisir'; b.classList.toggle('on',on); b.disabled=done||LOCK()||(!on&&sel.length>=n);
     b.setAttribute('aria-label',(on?'Retirer ':'Choisir ')+byId[id].name);
     const cb=el.querySelector('.crownbtn');
-    if(cb){const f=me.fav===id;cb.hidden=!on;cb.disabled=done;cb.classList.toggle('on',f);cb.setAttribute('aria-pressed',f);cb.setAttribute('aria-label',(f?'Ta favorite : ':'Couronner ')+byId[id].name)}
+    if(cb){const f=me.fav===id;cb.hidden=!on;cb.disabled=done||LOCK();cb.classList.toggle('on',f);cb.setAttribute('aria-pressed',f);cb.setAttribute('aria-label',(f?'Ta favorite : ':'Couronner ')+byId[id].name)}
   });
   document.querySelectorAll('[data-seg]').forEach(b=>b.classList.toggle('on',b.dataset.seg===seg));
   const sm=$('#segmine'); if(sm) sm.textContent='Ma sélection ('+me.top12.length+')';
@@ -381,11 +356,12 @@ function renderDock(){
   if(!picking()){dock.hidden=true;dock.innerHTML='';return}
   const n=N(), sel=SEL(), done=DONE(), ready=sel.length===n&&(n===12||!!me.fav);
   const avs=Array.from({length:n},(_,i)=>{const c=byId[sel[i]];return c?`<button class="av full${n===5&&me.fav===c.id?' fav':''}" data-info="${c.id}" aria-label="Fiche de ${esc(c.name)}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc(c.region.slice(0,2))}</button>`:`<span class="av" aria-hidden="true">${i+1}</span>`}).join('');
-  const msg = done?`Top ${n} enregistré`:ready?'Prêt à valider':sel.length===n?'Couronne ta favorite':`Encore ${n-sel.length} à choisir`;
+  const lk=LOCK();
+  const msg = lk?'Votes fermés, place au jury':done?`Top ${n} enregistré`:ready?'Prêt à valider':sel.length===n?'Couronne ta favorite':`Encore ${n-sel.length} à choisir`;
   dock.hidden=false;
   dock.innerHTML=`<div class="in"><div class="avs">${avs}</div>
     <div class="cnt"><b>${sel.length}<small> / ${n}</small></b><span>${msg}</span></div>
-    ${done?`<button class="ghost" data-go="edit">Modifier</button>`:`<button class="gold" data-go="validate" ${ready?'':'disabled'}>Valider</button>`}</div>`;
+    ${lk?'':done?`<button class="ghost" data-go="edit">Modifier</button>`:`<button class="gold" data-go="validate" ${ready?'':'disabled'}>Valider</button>`}</div>`;
 }
 
 function pool(){return off.stage==='top5'?off.top12.slice():CANDS.map(c=>c.id)}
@@ -393,7 +369,7 @@ function openFiche(id){ficheId=id;renderFiche();if(!fiche.open)fiche.showModal()
 function renderFiche(){
   const c=byId[ficheId]; if(!c) return;
   const n=N(), sel=SEL(), done=DONE(), on=sel.includes(c.id), p=pool(), i=p.indexOf(c.id);
-  const canPick=picking()&&i>-1, full=!on&&sel.length>=n, fav=me.fav===c.id;
+  const canPick=picking()&&i>-1&&!LOCK(), full=!on&&sel.length>=n, fav=me.fav===c.id;
   fiche.innerHTML=`<div class="pic" style="--h:${c.h}" id="fpic"><span class="grab" aria-hidden="true"></span>${pic(c,false)}<button class="x" data-go="close" aria-label="Fermer la fiche">×</button></div>
     <div class="body">
       <div><h2>Miss ${esc(c.region)}</h2><p class="kick" style="margin-top:6px;font-size:18px">${esc(c.name)}</p></div>
@@ -402,6 +378,7 @@ function renderFiche(){
         <button data-pick="${c.id}" class="${on?'ghost':'gold'}" ${done||full?'disabled':''}>${on?'Retirer':'Ajouter à mon top '+n}</button>
         ${n===5&&on?`<button data-fav="${c.id}" class="${fav?'gold':''}" ${done?'disabled':''} aria-pressed="${fav}">${fav?'Ta favorite':'Couronner'}</button>`:''}
       </div>${done?`<p class="hint">Ton top ${n} est validé : touche « Modifier » en bas pour le changer.</p>`:full?`<p class="hint">Ton top ${n} est complet : retire une Miss pour en ajouter une autre.</p>`:''}`:''}
+      ${picking()&&LOCK()?'<p class="hint">Les votes sont fermés.</p>':''}
       <div class="nav"><button class="ghost" data-nav="-1" ${i<=0?'disabled':''} aria-label="Candidate précédente">‹</button><span>${i>-1?`${i+1} / ${p.length} · glisse la photo`:''}</span><button class="ghost" data-nav="1" ${i<0||i>=p.length-1?'disabled':''} aria-label="Candidate suivante">›</button></div>
     </div>`;
 }
@@ -412,8 +389,8 @@ function note1View(){
   return `<section class="band scoreband"><div class="wrap">
     <div class="big">${s}<small> / 12</small></div>
     <div style="display:grid;gap:10px"><h2>Ta première note</h2>
-      <p>${me.v12?(s>=8?'Bel œil : tu as senti le jury.':s>=5?'Pas mal, la suite peut tout changer.':'Le jury n\'a pas suivi ton cœur. Rattrape-toi sur le top 5.'):'Tu n\'avais pas validé de top 12 : zéro point sur cette étape, mais le top 5 reste ouvert.'}</p>
-      <div class="chips">${off.top12.map(id=>{const c=byId[id];if(!c)return'';const hit=me.v12&&me.top12.includes(id);return `<span class="chip${hit?' hit':''}">${esc(c.region)}${hit?' · trouvée':''}</span>`}).join('')}</div>
+      <p>${has12(me)?(s>=8?'Bel œil : tu as senti le jury.':s>=5?'Pas mal, la suite peut tout changer.':'Le jury n\'a pas suivi ton cœur. Rattrape-toi sur le top 5.'):'Tu n\'avais pas validé de top 12 : zéro point sur cette étape, mais le top 5 reste ouvert.'}</p>
+      <div class="chips">${off.top12.map(id=>{const c=byId[id];if(!c)return'';const hit=has12(me)&&me.top12.includes(id);return `<span class="chip${hit?' hit':''}">${esc(c.region)}${hit?' · trouvée':''}</span>`}).join('')}</div>
     </div></div></section>
     <section class="band" style="padding-bottom:0"><div class="wrap"><h2>Classement après le top 12</h2><div id="board"></div></div></section>`;
 }
@@ -452,7 +429,7 @@ function renderBoard(){
 
 function renderRegie(){
   const el = $('#regie');
-  if(!admin){el.innerHTML=fb?`<section class="band regie"><div class="wrap"><button class="ghost" data-go="orga">Accès organisateur</button></div></section>`:'';return}
+  if(!admin){el.innerHTML='';return}
   const wasOpen = el.querySelector('details')?.open;
   const fin = off.stage==='final';
   el.innerHTML = `<section class="band regie"><div class="wrap"><details ${wasOpen?'open':''}><summary>Régie de l'organisateur</summary><div class="in">
@@ -463,7 +440,6 @@ function renderRegie(){
     ${off.stage!=='top12'?`<h3>Classement final</h3>
     <div class="ranks">${RANKS.map((l,i)=>`<label for="rk${i}">${l}<select id="rk${i}" data-rank="${i}" ${fin?'disabled':''}><option value="">—</option>${off.top12.map(id=>`<option value="${id}" ${off.rank[i]===id?'selected':''}>Miss ${esc(byId[id].region)}</option>`).join('')}</select></label>`).join('')}</div>
     <div class="row">${fin?`<button class="ghost" data-pub="top5">Rouvrir les pronos du top 5</button>`:`<button class="gold" data-pub="final">Publier le résultat final</button>`}</div>`:''}
-    ${fb?`<div class="row"><button class="ghost" data-go="logout">Quitter la régie</button></div>`:''}
   </div></details></div></section>`;
 }
 
@@ -476,7 +452,7 @@ function onPseudo(e){
 
 function pick(id){
   const n=N(), arr=SEL();
-  if(DONE()) return;
+  if(DONE()||LOCK()) return;
   const i=arr.indexOf(id);
   if(i>-1){arr.splice(i,1);if(n===5&&me.fav===id)me.fav=null}
   else if(arr.length<n){arr.push(id);if(arr.length===n)toast(n===12?'Top 12 complet : valide-le en bas.':'Top 5 complet : pose ta couronne.')}
@@ -484,6 +460,7 @@ function pick(id){
 }
 
 function validate(){
+  if(LOCK()) return;
   const n=N();
   if(n===12&&me.top12.length===12) me.v12=true;
   if(n===5&&me.top5.length===5&&me.fav) me.v5=true;
@@ -504,17 +481,15 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||b.disabled) return;
   const d=b.dataset;
   if(d.pick) pick(d.pick);
-  else if(d.fav){if(DONE())return;me.fav=me.fav===d.fav?null:d.fav;saveMe();refresh()}
+  else if(d.fav){if(DONE()||LOCK())return;me.fav=me.fav===d.fav?null:d.fav;saveMe();refresh()}
   else if(d.info) openFiche(d.info);
   else if(d.nav) navFiche(+d.nav);
   else if(d.seg){seg=d.seg;refresh();window.scrollTo({top:$('.tools').getBoundingClientRect().top+scrollY-12})}
   else if(d.go==='validate') validate();
-  else if(d.go==='edit'){if(off.stage==='top5')me.v5=false;else me.v12=false;saveMe();refresh()}
+  else if(d.go==='edit'){if(LOCK())return;if(off.stage==='top5')me.v5=false;else me.v12=false;saveMe();refresh()}
   else if(d.go==='pseudo'){view='pseudo';render();scrollTo(0,0)}
   else if(d.go==='close') fiche.close();
   else if(d.pub) publish(d.pub);
-  else if(d.go==='orga') orgaLogin();
-  else if(d.go==='logout') orgaLogout();
 });
 document.addEventListener('change',e=>{
   const t=e.target;
@@ -530,14 +505,7 @@ const dockRO = new ResizeObserver(()=>document.documentElement.style.setProperty
 dockRO.observe(dock);
 
 /* GitHub Pages : config web du projet Firebase (publique par conception, la sécurité passe par les règles Firestore) */
-const FIREBASE = {
-  apiKey: "AIzaSyCq3ZRUHoY8i5u3CgLWjcS5pqI4VY94-qU",
-  authDomain: "miss2026-95ee1.firebaseapp.com",
-  projectId: "miss2026-95ee1",
-  storageBucket: "miss2026-95ee1.firebasestorage.app",
-  messagingSenderId: "791242840518",
-  appId: "1:791242840518:web:91d52e5af09c68afd0bac7"
-};
+const FIREBASE = window.FIREBASE_CONFIG || null;
 
 function goLocal(why,demo){
   online=false; admin=!!demo;
@@ -591,20 +559,9 @@ async function connectFirebase(){
       doc:p=>({set:d=>F.setDoc(F.doc(store,p),d),onSnapshot:(cb,err)=>F.onSnapshot(F.doc(store,p),x=>cb(wrap(x)),err)}),
       collection:p=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(store,p),q=>cb({docs:q.docs.map(wrap),metadata:q.metadata}),err)})
     };
-    attach(adapter,user.uid,!user.isAnonymous);
+    attach(adapter,user.uid,false);
   }catch(e){goLocal('Connexion à la partie partagée impossible.',false)}
 }
-async function orgaLogin(){
-  if(!fb) return toast('Partie partagée indisponible.');
-  try{
-    const old=uid;
-    await fb.U.signInWithPopup(fb.auth,new fb.U.GoogleAuthProvider());
-    if(old) try{await fb.F.deleteDoc(fb.F.doc(fb.store,'players/'+old))}catch(e){}
-    location.reload();
-  }catch(e){toast('Connexion organisateur annulée.')}
-}
-async function orgaLogout(){try{await fb.U.signOut(fb.auth)}catch(e){}location.reload()}
-
 function connect(){
   const c=window.claude;
   if(c&&c.use) return connectClaude(c);

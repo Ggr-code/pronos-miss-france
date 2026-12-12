@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#430920">
+<meta name="robots" content="noindex">
+<title>Régie · Pronos Miss France</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6f7,#16050d);--ink:light-dark(#2a0a16,#fbecef);--mute:light-dark(#7a5060,#c9a3b0);
+--card:light-dark(#ffffff,#25091a);--line:light-dark(#efd3da,#41162a);--soft:light-dark(#fbe7ec,#2e0c1e);
+--wine:#6d0f2c;--wine2:#430920;--gold:#e2b24c;--gold2:#f7dd98;--ok:light-dark(#17774d,#5fd39b);--no:light-dark(#a8203a,#ff8197);--pad:16px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,8vw,46px);font-weight:800}
+h2{font-size:clamp(26px,6.5vw,36px);font-weight:800}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+button,select{font:inherit}
+button{min-height:48px;border:0;border-radius:999px;padding:0 20px;background:var(--wine);color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.gold{background:var(--gold);color:#2a0a16}
+button.ghost{background:transparent;color:inherit;border:1.5px solid var(--line)}
+button.danger{background:transparent;color:var(--no);border:1.5px solid currentColor}
+button.wide{width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select{font-size:16px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+.wrap{max-width:860px;margin-inline:auto;padding:0 var(--pad)}
+.top{background:var(--wine2);color:#fff4f0;padding:14px 0 18px}
+.top .wrap{display:grid;gap:6px}
+.top a{color:var(--gold2)}
+.top .row1{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top button{min-height:36px;font-size:14px;font-weight:500;background:rgba(255,255,255,.12);padding:0 14px}
+.status{background:var(--wine);color:#fff4f0;padding:18px 0}
+.status .wrap{display:grid;gap:10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;background:rgba(255,255,255,.12)}
+.pill.open{background:#1f8a5b;color:#fff}
+.pill.lock{background:var(--gold);color:#2a0a16}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stats b{display:block;font:800 30px/1 "Bodoni Moda",serif;color:var(--gold2)}
+.stats span{font-size:13px;color:#f3d6de}
+main{display:grid;gap:18px;padding:18px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px var(--pad);display:grid;gap:14px}
+.card.off{opacity:.55}
+.card p.mute,.mute{color:var(--mute);font-size:15px}
+.lockrow{display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.th{position:relative;padding:0;min-height:0;border-radius:12px;overflow:hidden;background:var(--soft);color:var(--ink);border:2px solid transparent;display:grid;font-weight:500}
+.th img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 14%;display:block}
+.th span{font-size:12.5px;line-height:1.2;padding:6px 4px;text-align:center;min-height:2.7em;display:grid;place-items:center}
+.th.on{border-color:var(--gold);background:var(--gold);color:#2a0a16;font-weight:700}
+.th.on::after{content:"✓";position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a0a16;font-weight:800;display:grid;place-items:center}
+.count{font:800 26px/1 "Bodoni Moda",serif}
+.count small{font:500 15px "DM Sans",sans-serif;color:var(--mute)}
+.sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--card) 30%);padding-top:14px;margin-top:-4px;display:grid;gap:8px}
+.ranks{display:grid;gap:10px}
+.ranks label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:5px 11px;font-size:14px;background:var(--soft)}
+.confirm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.confirm p{grid-column:1/-1;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right}
+td.p{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:calc(100vw - 32px);z-index:30;text-align:center}
+#msg.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="row1"><h1>Régie</h1><button id="out" hidden>Se déconnecter</button></div>
+  <p>Pronos Miss France · <a href="./">voir la page des joueurs</a></p>
+</div></header>
+<section class="status" id="status" hidden><div class="wrap" id="statusIn"></div></section>
+<div class="wrap"><main id="main"><p class="mute">Chargement…</p></main></div>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+{
+const CANDS = window.MISS_DATA.map(([id,region,name])=>({id,region,name,photo:'img/'+id+'.jpg'}));
+const byId = Object.fromEntries(CANDS.map(c=>[c.id,c]));
+const RANKS = ['Miss France 2027','1re dauphine','2e dauphine','3e dauphine','4e dauphine'];
+const esc = s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const LS='pronos-admin:';
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(LS+k))??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+const $=s=>document.querySelector(s);
+
+let F=null, store=null, auth=null, U=null;
+let user=null, allowed=null, off={stage:'top12',top12:[],rank:[],lock:false}, players={}, pending=null, busy=false;
+let sel12=lsGet('sel12',[]), rank=lsGet('rank',[]);
+
+function toast(t){const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('show'),2800)}
+
+/* scoring: same rules as the players page */
+const has12=p=>!!p.v12||(p.top12||[]).length===12;
+const has5=p=>!!p.v5||(p.top5||[]).length===5;
+const n1=p=>has12(p)?p.top12.filter(id=>off.top12.includes(id)).length:0;
+const n2=p=>has5(p)?p.top5.filter(id=>off.rank.includes(id)).length*2:0;
+const bon=p=>has5(p)&&p.fav&&p.fav===off.rank[0]?5:0;
+const tot=p=>n1(p)+(off.stage==='final'?n2(p)+bon(p):0);
+
+async function writeOff(patch,msg){
+  if(busy) return; busy=true; pending=null;
+  const next={...off,...patch};
+  try{await F.setDoc(F.doc(store,'official/results'),next);toast(msg)}
+  catch(e){toast('Refusé : '+(e&&e.code||'erreur'))}
+  busy=false; render();
+}
+
+function render(){
+  $('#out').hidden=!user;
+  const m=$('#main');
+  if(!user){
+    $('#status').hidden=true;
+    m.innerHTML=`<div class="card"><h2>Connexion organisateur</h2><p class="mute">Connecte-toi avec le compte Google déclaré dans les règles Firestore pour piloter la soirée.</p><button class="gold wide" data-a="login">Se connecter avec Google</button></div>`;
+    return;
+  }
+  if(allowed===null){m.innerHTML='<p class="mute">Vérification des droits…</p>';return}
+  if(!allowed){
+    $('#status').hidden=true;
+    m.innerHTML=`<div class="card"><h2>Accès refusé</h2><p class="mute">Le compte ${esc(user.email)} n'a pas les droits d'organisateur. Déconnecte-toi et reconnecte-toi avec le bon compte.</p></div>`;
+    return;
+  }
+  renderStatus();
+  const st=off.stage;
+  m.innerHTML=card12(st)+cardFinal(st)+cardBoard();
+}
+
+function renderStatus(){
+  const list=Object.values(players).filter(p=>p&&p.pseudo), st=off.stage;
+  const done = st==='top12'?list.filter(has12).length:st==='top5'?list.filter(has5).length:list.length;
+  const label={top12:'Pronos du top 12',top5:'Pronos du top 5',final:'Résultat publié'}[st];
+  const lk = st==='final'?'<span class="pill lock">Partie terminée</span>':off.lock?'<span class="pill lock">Votes bloqués</span>':'<span class="pill open">Votes ouverts</span>';
+  $('#status').hidden=false;
+  $('#statusIn').innerHTML=`<div class="pills"><span class="pill">${label}</span>${lk}</div>
+    <div class="stats"><div><b>${list.length}</b><span>joueurs</span></div>${st!=='final'?`<div><b>${done}</b><span>top ${st==='top12'?12:5} complets</span></div>`:''}</div>`;
+}
+
+function lockRow(n){
+  return `<div class="lockrow">${off.lock
+    ?`<p><b>Votes bloqués.</b> Les joueurs ne peuvent plus modifier leur top ${n}.</p><button class="ghost wide" data-a="unlock">Rouvrir les votes</button>`
+    :`<p><b>Votes ouverts.</b> Bloque-les au début de l'annonce du jury : plus aucun joueur ne pourra changer son top ${n}.</p><button class="gold wide" data-a="lock">Bloquer les votes du top ${n}</button>`}</div>`;
+}
+
+function confirmBox(a,text,label){
+  return pending===a?`<div class="confirm"><p>${text}</p><button class="ghost" data-a="cancel">Annuler</button><button class="gold" data-a="${a}" data-ok="1">${label}</button></div>`:'';
+}
+
+function card12(st){
+  if(st!=='top12'){
+    return `<section class="card"><h2>Top 12</h2><p class="mute">Validé. Les 12 Miss retenues :</p>
+      <div class="chips">${off.top12.map(id=>`<span class="chip">${esc(byId[id]?.region)}</span>`).join('')}</div>
+      ${st==='top5'?(pending==='back12'?confirmBox('back12','Revenir au top 12 ? Les joueurs perdent leur première note jusqu\'à la nouvelle validation.','Revenir'):'<button class="danger wide" data-a="back12">Revenir à l\'étape top 12</button>'):''}</section>`;
+  }
+  const ready=sel12.length===12;
+  return `<section class="card"><h2>Top 12</h2>
+    ${lockRow(12)}
+    <p class="mute">Touche les 12 Miss annoncées par le jury. Ta sélection reste sur ce téléphone tant que tu ne valides pas.</p>
+    <div class="grid">${CANDS.map(c=>`<button class="th${sel12.includes(c.id)?' on':''}" data-t="${c.id}" aria-pressed="${sel12.includes(c.id)}"><img src="${esc(c.photo)}" alt=""><span>${esc(c.region)}</span></button>`).join('')}</div>
+    <div class="sticky"><p class="count">${sel12.length}<small> / 12 sélectionnées</small></p>
+      ${pending==='val12'?confirmBox('val12','Publier ce top 12 ? Les joueurs reçoivent leur première note et passent au top 5.','Publier'):`<button class="gold wide" data-a="val12" ${ready?'':'disabled'}>Valider le top 12</button>`}</div>
+  </section>`;
+}
+
+function cardFinal(st){
+  if(st==='top12') return `<section class="card off"><h2>Finale</h2><p class="mute">S'ouvre après la validation du top 12.</p></section>`;
+  if(st==='final'){
+    return `<section class="card"><h2>Finale</h2><p class="mute">Résultat publié.</p>
+      <div class="chips">${off.rank.map((id,i)=>`<span class="chip"><b>${RANKS[i]}</b> · ${esc(byId[id]?.region)}</span>`).join('')}</div>
+      ${pending==='back5'?confirmBox('back5','Annuler la publication du résultat ?','Revenir'):'<button class="danger wide" data-a="back5">Revenir à l\'étape finale</button>'}</section>`;
+  }
+  const r=rank.filter(id=>off.top12.includes(id));
+  const ok=RANKS.every((_,i)=>rank[i]&&off.top12.includes(rank[i]))&&new Set(rank.slice(0,5)).size===5;
+  return `<section class="card"><h2>Finale</h2>
+    ${lockRow(5)}
+    <p class="mute">Choisis la place de chaque finaliste, puis publie.</p>
+    <div class="ranks">${RANKS.map((l,i)=>`<label for="rk${i}">${l}<select id="rk${i}" data-r="${i}"><option value="">—</option>${off.top12.map(id=>`<option value="${id}" ${rank[i]===id?'selected':''} ${rank.includes(id)&&rank[i]!==id?'disabled':''}>Miss ${esc(byId[id].region)} · ${esc(byId[id].name)}</option>`).join('')}</select></label>`).join('')}</div>
+    ${pending==='valF'?confirmBox('valF','Publier le résultat final ? Les notes et le classement s\'affichent chez tous les joueurs.','Publier'):`<button class="gold wide" data-a="valF" ${ok?'':'disabled'}>Publier le résultat final</button>`}
+  </section>`;
+}
+
+function cardBoard(){
+  const list=Object.values(players).filter(p=>p&&p.pseudo).sort((a,b)=>tot(b)-tot(a)||String(a.pseudo).localeCompare(b.pseudo));
+  const fin=off.stage==='final', show=off.stage!=='top12';
+  if(!list.length) return `<section class="card"><h2>Joueurs</h2><p class="mute">Personne n'est encore inscrit.</p></section>`;
+  return `<section class="card"><h2>Joueurs</h2><table><thead><tr><th>#</th><th>Pseudo</th>${show?'<th class="n">Top 12</th>':'<th class="n">Choisies</th>'}${fin?'<th class="n">Total</th>':''}</tr></thead><tbody>${list.map((p,i)=>`<tr><td>${i+1}</td><td class="p">${esc(p.pseudo)}</td><td class="n">${show?n1(p):(p.top12||[]).length+(has12(p)?' ✓':'')}</td>${fin?`<td class="n"><b>${tot(p)}</b></td>`:''}</tr>`).join('')}</tbody></table></section>`;
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const t=b.dataset.t, a=b.dataset.a, ok=b.dataset.ok;
+  if(t){const i=sel12.indexOf(t);if(i>-1)sel12.splice(i,1);else if(sel12.length<12)sel12.push(t);else return toast('Déjà 12 Miss : retires-en une.');lsSet('sel12',sel12);render();return}
+  if(b.id==='out'){U.signOut(auth);return}
+  if(a==='login') return login();
+  if(a==='cancel'){pending=null;render();return}
+  if(a==='lock') return writeOff({lock:true},'Votes bloqués.');
+  if(a==='unlock') return writeOff({lock:false},'Votes rouverts.');
+  if(a==='val12'){if(!ok){pending='val12';render();return} return writeOff({stage:'top5',top12:sel12.slice(),rank:[],lock:false},'Top 12 publié, le top 5 est ouvert.')}
+  if(a==='valF'){if(!ok){pending='valF';render();return} return writeOff({stage:'final',rank:rank.slice(0,5),lock:true},'Résultat final publié.')}
+  if(a==='back12'){if(!ok){pending='back12';render();return} sel12=off.top12.slice();lsSet('sel12',sel12);return writeOff({stage:'top12',lock:true},'Retour au top 12.')}
+  if(a==='back5'){if(!ok){pending='back5';render();return} return writeOff({stage:'top5',lock:true},'Retour à la finale.')}
+});
+document.addEventListener('change',e=>{
+  const r=e.target.dataset.r; if(r===undefined) return;
+  rank[+r]=e.target.value||null; lsSet('rank',rank); render();
+});
+
+async function login(){
+  try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}
+  catch(e){toast('Connexion annulée.')}
+}
+
+async function start(){
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  let A;
+  try{[A,U,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')])}
+  catch(e){$('#main').innerHTML='<p class="mute">Impossible de charger Firebase. Vérifie la connexion.</p>';return}
+  /* app nommée : la connexion organisateur ne remplace pas l'identité de joueur du même navigateur */
+  const app=A.initializeApp(window.FIREBASE_CONFIG,'regie');
+  auth=U.getAuth(app); store=F.getFirestore(app);
+  let unsubs=[];
+  U.onAuthStateChanged(auth,async u=>{
+    unsubs.forEach(f=>f()); unsubs=[];
+    user=u&&!u.isAnonymous?u:null; allowed=null; render();
+    if(!user) return;
+    try{await F.setDoc(F.doc(store,'official/ping'),{at:Date.now()});allowed=true}catch(e){allowed=false}
+    render();
+    if(!allowed) return;
+    unsubs.push(F.onSnapshot(F.doc(store,'official/results'),s=>{off=Object.assign({stage:'top12',top12:[],rank:[],lock:false},s.exists()?s.data():{});if(off.stage==='top5'&&!rank.length&&off.rank.length)rank=off.rank.slice();render()},()=>toast('Lecture des résultats impossible.')));
+    unsubs.push(F.onSnapshot(F.collection(store,'players'),q=>{players={};q.docs.forEach(d=>players[d.id]=d.data());if(!pending)render();else renderStatus()},()=>{}));
+  });
+}
+start();
+}
+</script>
+</body>
+</html>
