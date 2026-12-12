@@ -313,7 +313,7 @@ const bon = p=>has5(p)&&p.top5[0]&&p.top5[0]===off.rank[0]?5:0;
 const tot = p=>n1(p)+(off.stage==='final'?n2(p)+bon(p):0);
 
 /* saving: one write at a time per doc */
-function writer(path,get,key){let busy=false,again=false;return async function save(){lsSet(key,get());if(!db)return;if(busy){again=true;return}busy=true;try{await db.doc(path()).set(get())}catch(e){toast('Enregistrement refusé : '+(e&&e.message||'erreur'))}busy=false;if(again){again=false;save()}}}
+function writer(path,get,key){let busy=false,again=false;return async function save(){lsSet(key,get());if(!db)return;if(busy){again=true;return}busy=true;try{await db.doc(path()).set(get());if(key==='me')lsSet('synced',uid)}catch(e){toast('Enregistrement refusé : '+(e&&e.message||'erreur'))}busy=false;if(again){again=false;save()}}}
 const saveMe = writer(()=>'players/'+uid,()=>({...me,uid,at:Date.now()}),'me');
 const saveOff = writer(()=>'official/results',()=>off,'off');
 
@@ -523,6 +523,7 @@ function onPseudo(e){
   e.preventDefault();
   const v = $('#pseudo').value.trim().slice(0,24);
   if(!v) return;
+  if(lsGet('synced',undefined)===undefined) lsSet('synced','pending');
   me.pseudo=v; view=null; saveMe(); render(); scrollTo(0,0);
 }
 
@@ -608,6 +609,14 @@ function checkRound(){
   return true;
 }
 
+/* joueur supprimé de la base (console ou remise à zéro) : ce téléphone repart de zéro, pseudo compris */
+function forgetMe(){
+  me=BLANK_ME(); stars=[]; notes={};
+  lsSet('me',me); lsSet('stars',stars); lsSet('notes',notes); lsSet('synced','none');
+  view=null; render(); renderBoard(); scrollTo(0,0);
+  toast('Ton profil a été supprimé : choisis un pseudo pour rejouer.');
+}
+
 function attach(adapter,id,isAdmin){
   db=adapter; uid=id; online=true; admin=isAdmin;
   off=BLANK_OFF();
@@ -620,12 +629,14 @@ function attach(adapter,id,isAdmin){
   db.collection('players').onSnapshot(s=>{
     clearTimeout(slow);
     players={}; s.docs.forEach(x=>{const p=x.data();players[p.uid||x.id]=p});
-    if(!mineLoaded&&!(s.metadata&&s.metadata.fromCache)){
+    const fresh=!(s.metadata&&s.metadata.fromCache), mine=players[uid], synced=lsGet('synced',undefined);
+    if(fresh&&!mineLoaded){
       mineLoaded=true;
-      const mine=players[uid];
-      if(mine){me=Object.assign(BLANK_ME(),{pseudo:mine.pseudo,top12:[...(mine.top12||[])],top5:[...(mine.top5||[])],fav:mine.fav||null,v12:!!mine.v12,v5:!!mine.v5});lsSet('me',me);if(view!=='pseudo')render();}
+      if(mine){me=Object.assign(BLANK_ME(),{pseudo:mine.pseudo,top12:[...(mine.top12||[])],top5:[...(mine.top5||[])],fav:mine.fav||null,v12:!!mine.v12,v5:!!mine.v5});lsSet('me',me);lsSet('synced',uid);if(view!=='pseudo')render();}
+      else if(me.pseudo&&(synced===uid||synced===undefined)) return forgetMe();
       else if(me.pseudo) saveMe();
     }
+    else if(fresh&&!mine&&synced===uid) return forgetMe();
     const k=Object.keys(players).length;
     $('#mode').textContent='Partie partagée : '+k+' joueur'+(k>1?'s':'')+' inscrit'+(k>1?'s':'')+'.';
     renderBoard();

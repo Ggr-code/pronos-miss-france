@@ -191,7 +191,7 @@ function cardFinal(st){
 }
 
 function cardReset(){
-  return `<section class="card"><h2>Remise à zéro</h2><p class="mute">Efface tous les joueurs et leurs choix, et revient au début : top 12, votes ouverts. Les téléphones oublient aussi leurs choix, remarques et étoiles ; les pseudos restent.</p>
+  return `<section class="card"><h2>Remise à zéro</h2><p class="mute">Efface tous les joueurs et leurs choix, et revient au début : top 12, votes ouverts. Chaque téléphone repart de zéro : pseudo, choix, remarques et étoiles.</p>
     ${pending==='reset'?confirmBox('reset','Tout effacer ? Cette action est définitive.','Tout effacer'):'<button class="danger wide" data-a="reset">Remettre la partie à zéro</button>'}</section>`;
 }
 
