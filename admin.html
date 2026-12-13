@@ -90,6 +90,9 @@ td.p{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 const CANDS = window.MISS_DATA.map(([id,region,name])=>({id,region,name,photo:'img/'+id+'.jpg'}));
 const byId = Object.fromEntries(CANDS.map(c=>[c.id,c]));
 const RANKS = ['Miss France 2027','1re dauphine','2e dauphine','3e dauphine','4e dauphine'];
+const ORDER = ['top12','top5','rank','final'];
+const LABEL = {top12:'Pronos du top 12',top5:'Pronos du top 5',rank:'Pronos du podium',final:'Résultat publié'};
+const BLANK_OFF = ()=>({stage:'top12',top12:[],top5:[],rank:[],lock:false});
 const esc = s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const LS='pronos-admin:';
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(LS+k))??d}catch(e){return d}};
@@ -97,23 +100,23 @@ const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}}
 const $=s=>document.querySelector(s);
 
 let F=null, store=null, auth=null, U=null;
-let user=null, allowed=null, off={stage:'top12',top12:[],rank:[],lock:false}, players={}, pending=null, busy=false;
-let sel12=lsGet('sel12',[]), rank=lsGet('rank',[]);
+let user=null, allowed=null, off=BLANK_OFF(), players={}, pending=null, busy=false;
+/* brouillons de la régie : restent sur ce téléphone tant qu'ils ne sont pas validés */
+let sel12=lsGet('sel12',[]), sel5=lsGet('sel5',[]), rank=lsGet('rank',[]);
 
 function toast(t){const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('show'),2800)}
 
-/* scoring: same rules as the players page */
-const has12=p=>!!p.v12||(p.top12||[]).length===12;
-const has5=p=>!!p.v5||(p.top5||[]).filter(Boolean).length===5;
-const n1=p=>has12(p)?p.top12.filter(id=>off.top12.includes(id)).length:0;
-const n2=p=>has5(p)?p.top5.filter(id=>id&&off.rank.includes(id)).length*2:0;
-const bon=p=>has5(p)&&p.top5[0]&&p.top5[0]===off.rank[0]?5:0;
-const tot=p=>n1(p)+(off.stage==='final'?n2(p)+bon(p):0);
+/* barème : identique à la page joueurs */
+const full=(p,k,n)=>!!p['v'+(k==='rank'?'r':k.slice(3))]||(p[k]||[]).filter(Boolean).length===n;
+const s12=p=>full(p,'top12',12)?p.top12.filter(id=>off.top12.includes(id)).length:0;
+const s5=p=>full(p,'top5',5)?p.top5.filter(id=>off.top5.includes(id)).length*2:0;
+const sR=p=>full(p,'rank',5)?(p.rank||[]).reduce((t,id,i)=>t+(id&&id===off.rank[i]?(i===0?5:2):0),0):0;
+const past=st=>ORDER.indexOf(off.stage)>ORDER.indexOf(st);
+const tot=p=>(past('top12')?s12(p):0)+(past('top5')?s5(p):0)+(off.stage==='final'?sR(p):0);
 
 async function writeOff(patch,msg){
   if(busy) return; busy=true; pending=null;
-  const next={...off,...patch};
-  try{await F.setDoc(F.doc(store,'official/results'),next);toast(msg)}
+  try{await F.setDoc(F.doc(store,'official/results'),{...off,...patch});toast(msg)}
   catch(e){toast('Refusé : '+(e&&e.code||'erreur'))}
   busy=false; render();
 }
@@ -133,61 +136,80 @@ function render(){
     return;
   }
   renderStatus();
-  const st=off.stage;
-  m.innerHTML=card12(st)+cardFinal(st)+cardBoard()+cardReset();
+  m.innerHTML=card12()+card5()+cardRank()+cardBoard()+cardReset();
 }
 
 function renderStatus(){
   const list=Object.values(players).filter(p=>p&&p.pseudo), st=off.stage;
-  const done = st==='top12'?list.filter(has12).length:st==='top5'?list.filter(has5).length:list.length;
-  const label={top12:'Pronos du top 12',top5:'Pronos du top 5',final:'Résultat publié'}[st];
-  const lk = st==='final'?'<span class="pill lock">Partie terminée</span>':off.lock?'<span class="pill lock">Votes bloqués</span>':'<span class="pill open">Votes ouverts</span>';
+  const need={top12:['top12',12],top5:['top5',5],rank:['rank',5]}[st];
+  const done=need?list.filter(p=>full(p,need[0],need[1])).length:0;
+  const lk=st==='final'?'<span class="pill lock">Partie terminée</span>':off.lock?'<span class="pill lock">Votes bloqués</span>':'<span class="pill open">Votes ouverts</span>';
   $('#status').hidden=false;
-  $('#statusIn').innerHTML=`<div class="pills"><span class="pill">${label}</span>${lk}</div>
-    <div class="stats"><div><b>${list.length}</b><span>joueurs</span></div>${st!=='final'?`<div><b>${done}</b><span>top ${st==='top12'?12:5} complets</span></div>`:''}</div>`;
+  $('#statusIn').innerHTML=`<div class="pills"><span class="pill">${LABEL[st]}</span>${lk}</div>
+    <div class="stats"><div><b>${list.length}</b><span>joueurs</span></div>${need?`<div><b>${done}</b><span>${st==='rank'?'podiums':'top '+need[1]} complets</span></div>`:''}</div>`;
 }
 
-function lockRow(n){
+function lockRow(what){
   return `<div class="lockrow">${off.lock
-    ?`<p><b>Votes bloqués.</b> Les joueurs ne peuvent plus modifier leur top ${n}.</p><button class="ghost wide" data-a="unlock">Rouvrir les votes</button>`
-    :`<p><b>Votes ouverts.</b> Bloque-les au début de l'annonce du jury : plus aucun joueur ne pourra changer son top ${n}.</p><button class="gold wide" data-a="lock">Bloquer les votes du top ${n}</button>`}</div>`;
+    ?`<p><b>Votes bloqués.</b> Les joueurs ne peuvent plus modifier leur ${what}.</p><button class="ghost wide" data-a="unlock">Rouvrir les votes</button>`
+    :`<p><b>Votes ouverts.</b> Bloque-les au début de l'annonce : plus aucun joueur ne pourra changer son ${what}.</p><button class="gold wide" data-a="lock">Bloquer les votes du ${what}</button>`}</div>`;
 }
-
 function confirmBox(a,text,label){
-  return pending===a?`<div class="confirm"><p>${text}</p><button class="ghost" data-a="cancel">Annuler</button><button class="gold" data-a="${a}" data-ok="1">${label}</button></div>`:'';
+  return `<div class="confirm"><p>${text}</p><button class="ghost" data-a="cancel">Annuler</button><button class="gold" data-a="${a}" data-ok="1">${label}</button></div>`;
 }
+function backBtn(a,text,label){
+  return pending===a?confirmBox(a,text,'Revenir'):`<button class="danger wide" data-a="${a}">${label}</button>`;
+}
+function thumbs(ids,sel,attr){
+  return `<div class="grid">${ids.map(id=>{const c=byId[id];if(!c)return'';const on=sel.includes(id);return `<button class="th${on?' on':''}" data-${attr}="${id}" aria-pressed="${on}"><img src="${esc(c.photo)}" alt=""><span>${esc(c.region)}</span></button>`}).join('')}</div>`;
+}
+function chips(ids,ranked){
+  return `<div class="chips">${ids.map((id,i)=>`<span class="chip">${ranked?`<b>${RANKS[i]}</b> · `:''}${esc(byId[id]?.region)}</span>`).join('')}</div>`;
+}
+function closed(title,why){return `<section class="card off"><h2>${title}</h2><p class="mute">${why}</p></section>`}
 
-function card12(st){
-  if(st!=='top12'){
-    return `<section class="card"><h2>Top 12</h2><p class="mute">Validé. Les 12 Miss retenues :</p>
-      <div class="chips">${off.top12.map(id=>`<span class="chip">${esc(byId[id]?.region)}</span>`).join('')}</div>
-      ${st==='top5'?(pending==='back12'?confirmBox('back12','Revenir au top 12 ? Les joueurs perdent leur première note jusqu\'à la nouvelle validation.','Revenir'):'<button class="danger wide" data-a="back12">Revenir à l\'étape top 12</button>'):''}</section>`;
-  }
-  const ready=sel12.length===12;
-  return `<section class="card"><h2>Top 12</h2>
-    ${lockRow(12)}
+function card12(){
+  const st=off.stage;
+  if(st!=='top12') return `<section class="card"><h2>Top 12</h2><p class="mute">Validé. Les 12 Miss retenues :</p>${chips(off.top12)}
+    ${st==='top5'?backBtn('back12','Revenir au top 12 ? Les joueurs perdent leur note jusqu\'à la nouvelle validation.','Revenir à l\'étape top 12'):''}</section>`;
+  return `<section class="card"><h2>Top 12</h2>${lockRow('top 12')}
     <p class="mute">Touche les 12 Miss annoncées par le jury. Ta sélection reste sur ce téléphone tant que tu ne valides pas.</p>
-    <div class="grid">${CANDS.map(c=>`<button class="th${sel12.includes(c.id)?' on':''}" data-t="${c.id}" aria-pressed="${sel12.includes(c.id)}"><img src="${esc(c.photo)}" alt=""><span>${esc(c.region)}</span></button>`).join('')}</div>
+    ${thumbs(CANDS.map(c=>c.id),sel12,'t12')}
     <div class="sticky"><p class="count">${sel12.length}<small> / 12 sélectionnées</small></p>
-      ${pending==='val12'?confirmBox('val12','Publier ce top 12 ? Les joueurs reçoivent leur première note et passent au top 5.','Publier'):`<button class="gold wide" data-a="val12" ${ready?'':'disabled'}>Valider le top 12</button>`}</div>
-  </section>`;
+      ${pending==='val12'?confirmBox('val12','Publier ce top 12 ? Les joueurs reçoivent leur première note et passent au top 5.','Publier'):`<button class="gold wide" data-a="val12" ${sel12.length===12?'':'disabled'}>Valider le top 12</button>`}</div></section>`;
 }
 
-function cardFinal(st){
-  if(st==='top12') return `<section class="card off"><h2>Finale</h2><p class="mute">S'ouvre après la validation du top 12.</p></section>`;
-  if(st==='final'){
-    return `<section class="card"><h2>Finale</h2><p class="mute">Résultat publié.</p>
-      <div class="chips">${off.rank.map((id,i)=>`<span class="chip"><b>${RANKS[i]}</b> · ${esc(byId[id]?.region)}</span>`).join('')}</div>
-      ${pending==='back5'?confirmBox('back5','Annuler la publication du résultat ?','Revenir'):'<button class="danger wide" data-a="back5">Revenir à l\'étape finale</button>'}</section>`;
-  }
-  const r=rank.filter(id=>off.top12.includes(id));
-  const ok=RANKS.every((_,i)=>rank[i]&&off.top12.includes(rank[i]))&&new Set(rank.slice(0,5)).size===5;
-  return `<section class="card"><h2>Finale</h2>
-    ${lockRow(5)}
-    <p class="mute">Choisis la place de chaque finaliste, puis publie.</p>
-    <div class="ranks">${RANKS.map((l,i)=>`<label for="rk${i}">${l}<select id="rk${i}" data-r="${i}"><option value="">—</option>${off.top12.map(id=>`<option value="${id}" ${rank[i]===id?'selected':''} ${rank.includes(id)&&rank[i]!==id?'disabled':''}>Miss ${esc(byId[id].region)} · ${esc(byId[id].name)}</option>`).join('')}</select></label>`).join('')}</div>
-    ${pending==='valF'?confirmBox('valF','Publier le résultat final ? Les notes et le classement s\'affichent chez tous les joueurs.','Publier'):`<button class="gold wide" data-a="valF" ${ok?'':'disabled'}>Publier le résultat final</button>`}
-  </section>`;
+function card5(){
+  const st=off.stage;
+  if(st==='top12') return closed('Top 5','S\'ouvre après la validation du top 12.');
+  if(st!=='top5') return `<section class="card"><h2>Top 5</h2><p class="mute">Validé. Les 5 finalistes :</p>${chips(off.top5)}
+    ${st==='rank'?backBtn('back5','Revenir au top 5 ? Les joueurs perdent leur note du top 5 jusqu\'à la nouvelle validation.','Revenir à l\'étape top 5'):''}</section>`;
+  const s=sel5.filter(id=>off.top12.includes(id));
+  return `<section class="card"><h2>Top 5</h2>${lockRow('top 5')}
+    <p class="mute">Touche les 5 finalistes annoncées parmi les 12.</p>
+    ${thumbs(off.top12,s,'t5')}
+    <div class="sticky"><p class="count">${s.length}<small> / 5 sélectionnées</small></p>
+      ${pending==='val5'?confirmBox('val5','Publier ce top 5 ? Les joueurs reçoivent leur note et passent au podium.','Publier'):`<button class="gold wide" data-a="val5" ${s.length===5?'':'disabled'}>Valider le top 5</button>`}</div></section>`;
+}
+
+function cardRank(){
+  const st=off.stage;
+  if(st==='top12'||st==='top5') return closed('Podium','S\'ouvre après la validation du top 5.');
+  if(st==='final') return `<section class="card"><h2>Podium</h2><p class="mute">Résultat publié.</p>${chips(off.rank,true)}
+    ${backBtn('backR','Annuler la publication du résultat ?','Revenir à l\'étape podium')}</section>`;
+  const ok=RANKS.every((_,i)=>rank[i]&&off.top5.includes(rank[i]))&&new Set(rank.slice(0,5)).size===5;
+  return `<section class="card"><h2>Podium</h2>${lockRow('podium')}
+    <p class="mute">Donne la place de chaque finaliste, puis publie.</p>
+    <div class="ranks">${RANKS.map((l,i)=>`<label for="rk${i}">${l}<select id="rk${i}" data-r="${i}"><option value="">—</option>${off.top5.map(id=>`<option value="${id}" ${rank[i]===id?'selected':''} ${rank.includes(id)&&rank[i]!==id?'disabled':''}>Miss ${esc(byId[id].region)} · ${esc(byId[id].name)}</option>`).join('')}</select></label>`).join('')}</div>
+    ${pending==='valR'?confirmBox('valR','Publier le résultat final ? Les notes et le classement s\'affichent chez tous les joueurs.','Publier'):`<button class="gold wide" data-a="valR" ${ok?'':'disabled'}>Publier le résultat final</button>`}</section>`;
+}
+
+function cardBoard(){
+  const list=Object.values(players).filter(p=>p&&p.pseudo).sort((a,b)=>tot(b)-tot(a)||String(a.pseudo).localeCompare(b.pseudo));
+  if(!list.length) return `<section class="card"><h2>Joueurs</h2><p class="mute">Personne n'est encore inscrit.</p></section>`;
+  const st=off.stage, cols=st==='top12'?[['Top 12 choisies',p=>(p.top12||[]).length+(full(p,'top12',12)?' ✓':'')]]
+    :[['Top 12',s12],...(past('top5')?[['Top 5',s5]]:[]),...(st==='final'?[['Podium',sR]]:[]),['Total',tot]];
+  return `<section class="card"><h2>Joueurs</h2><table><thead><tr><th>#</th><th>Pseudo</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${list.map((p,i)=>`<tr><td>${i+1}</td><td class="p">${esc(p.pseudo)}</td>${cols.map(c=>`<td class="n">${c[1](p)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
 }
 
 function cardReset(){
@@ -200,34 +222,37 @@ async function resetAll(){
   try{
     const q=await F.getDocs(F.collection(store,'players'));
     await Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)));
-    await F.setDoc(F.doc(store,'official/results'),{stage:'top12',top12:[],rank:[],lock:false,round:Date.now()});
-    sel12=[]; rank=[]; lsSet('sel12',sel12); lsSet('rank',rank);
+    await F.setDoc(F.doc(store,'official/results'),{...BLANK_OFF(),round:Date.now()});
+    sel12=[]; sel5=[]; rank=[]; lsSet('sel12',sel12); lsSet('sel5',sel5); lsSet('rank',rank);
     toast('Partie remise à zéro.');
   }catch(e){toast('Refusé : '+(e&&e.code||'erreur'))}
   busy=false; render();
 }
 
-function cardBoard(){
-  const list=Object.values(players).filter(p=>p&&p.pseudo).sort((a,b)=>tot(b)-tot(a)||String(a.pseudo).localeCompare(b.pseudo));
-  const fin=off.stage==='final', show=off.stage!=='top12';
-  if(!list.length) return `<section class="card"><h2>Joueurs</h2><p class="mute">Personne n'est encore inscrit.</p></section>`;
-  return `<section class="card"><h2>Joueurs</h2><table><thead><tr><th>#</th><th>Pseudo</th>${show?'<th class="n">Top 12</th>':'<th class="n">Choisies</th>'}${fin?'<th class="n">Total</th>':''}</tr></thead><tbody>${list.map((p,i)=>`<tr><td>${i+1}</td><td class="p">${esc(p.pseudo)}</td><td class="n">${show?n1(p):(p.top12||[]).length+(has12(p)?' ✓':'')}</td>${fin?`<td class="n"><b>${tot(p)}</b></td>`:''}</tr>`).join('')}</tbody></table></section>`;
+function toggle(arr,id,max,key){
+  const i=arr.indexOf(id);
+  if(i>-1) arr.splice(i,1); else if(arr.length<max) arr.push(id); else {toast(`Déjà ${max} Miss : retires-en une.`);return}
+  lsSet(key,arr); render();
 }
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||b.disabled) return;
-  const t=b.dataset.t, a=b.dataset.a, ok=b.dataset.ok;
-  if(t){const i=sel12.indexOf(t);if(i>-1)sel12.splice(i,1);else if(sel12.length<12)sel12.push(t);else return toast('Déjà 12 Miss : retires-en une.');lsSet('sel12',sel12);render();return}
+  const d=b.dataset, a=d.a, ok=d.ok;
+  if(d.t12) return toggle(sel12,d.t12,12,'sel12');
+  if(d.t5){sel5=sel5.filter(id=>off.top12.includes(id));return toggle(sel5,d.t5,5,'sel5')}
   if(b.id==='out'){U.signOut(auth);return}
   if(a==='login') return login();
   if(a==='cancel'){pending=null;render();return}
   if(a==='lock') return writeOff({lock:true},'Votes bloqués.');
   if(a==='unlock') return writeOff({lock:false},'Votes rouverts.');
-  if(a==='val12'){if(!ok){pending='val12';render();return} return writeOff({stage:'top5',top12:sel12.slice(),rank:[],lock:false},'Top 12 publié, le top 5 est ouvert.')}
-  if(a==='valF'){if(!ok){pending='valF';render();return} return writeOff({stage:'final',rank:rank.slice(0,5),lock:true},'Résultat final publié.')}
-  if(a==='back12'){if(!ok){pending='back12';render();return} sel12=off.top12.slice();lsSet('sel12',sel12);return writeOff({stage:'top12',lock:true},'Retour au top 12.')}
-  if(a==='reset'){if(!ok){pending='reset';render();return} return resetAll()}
-  if(a==='back5'){if(!ok){pending='back5';render();return} return writeOff({stage:'top5',lock:true},'Retour à la finale.')}
+  const ask=k=>{if(ok)return false;pending=k;render();return true};
+  if(a==='val12'){if(ask('val12'))return; return writeOff({stage:'top5',top12:sel12.slice(),top5:[],rank:[],lock:false},'Top 12 publié, le top 5 est ouvert.')}
+  if(a==='val5'){if(ask('val5'))return; return writeOff({stage:'rank',top5:sel5.filter(id=>off.top12.includes(id)),rank:[],lock:false},'Top 5 publié, le podium est ouvert.')}
+  if(a==='valR'){if(ask('valR'))return; return writeOff({stage:'final',rank:rank.slice(0,5),lock:true},'Résultat final publié.')}
+  if(a==='back12'){if(ask('back12'))return; sel12=off.top12.slice();lsSet('sel12',sel12);return writeOff({stage:'top12',lock:true},'Retour au top 12.')}
+  if(a==='back5'){if(ask('back5'))return; sel5=off.top5.slice();lsSet('sel5',sel5);return writeOff({stage:'top5',lock:true},'Retour au top 5.')}
+  if(a==='backR'){if(ask('backR'))return; return writeOff({stage:'rank',lock:true},'Retour au podium.')}
+  if(a==='reset'){if(ask('reset'))return; return resetAll()}
 });
 document.addEventListener('change',e=>{
   const r=e.target.dataset.r; if(r===undefined) return;
@@ -255,7 +280,7 @@ async function start(){
     try{await F.setDoc(F.doc(store,'official/ping'),{at:Date.now()});allowed=true}catch(e){allowed=false}
     render();
     if(!allowed) return;
-    unsubs.push(F.onSnapshot(F.doc(store,'official/results'),s=>{off=Object.assign({stage:'top12',top12:[],rank:[],lock:false},s.exists()?s.data():{});if(off.stage==='top5'&&!rank.length&&off.rank.length)rank=off.rank.slice();render()},()=>toast('Lecture des résultats impossible.')));
+    unsubs.push(F.onSnapshot(F.doc(store,'official/results'),s=>{off=Object.assign(BLANK_OFF(),s.exists()?s.data():{});render()},()=>toast('Lecture des résultats impossible.')));
     unsubs.push(F.onSnapshot(F.collection(store,'players'),q=>{players={};q.docs.forEach(d=>players[d.id]=d.data());if(!pending)render();else renderStatus()},()=>{}));
   });
 }

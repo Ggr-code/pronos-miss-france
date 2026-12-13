@@ -45,7 +45,7 @@ input,select{font-size:16px;min-height:48px;border-radius:14px;border:1.5px soli
 .brand{font:800 19px/1 "Bodoni Moda",Georgia,serif;white-space:nowrap;display:flex;gap:8px;align-items:center}
 .brand svg{width:26px;height:19px;flex:none}
 .me{min-height:36px;padding:0 14px;font-size:14px;font-weight:500;background:rgba(255,255,255,.12);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0;max-width:620px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0;max-width:620px}
 .steps li{font-size:13px;color:#d4a5b3;padding-top:7px;border-top:4px solid rgba(255,255,255,.14)}
 .steps li.done{border-color:var(--gold2);color:var(--gold2)}
 .steps li.on{border-color:var(--gold);color:#fff;font-weight:700}
@@ -178,6 +178,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:500}
 .pod .meta{padding:10px}
 .pod .meta p:first-child{color:light-dark(var(--wine),var(--gold2));font-weight:700}
 .mine{box-shadow:0 0 0 3px var(--gold)}
+.okp{color:light-dark(var(--ok),var(--gold2))!important;font-weight:700;font-size:13.5px}
 @media(min-width:768px){.podium{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.win{grid-template-columns:minmax(200px,300px) minmax(0,1fr);align-items:center}.win .pic{aspect-ratio:auto;height:100%;min-height:320px}.win .txt{padding:28px}}
 .split{display:grid;gap:32px}
 @media(min-width:860px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:56px}}
@@ -193,18 +194,6 @@ th{font-size:13px;color:var(--mute);font-weight:500}
 td.n,th.n{text-align:right}
 td.p{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 tr.me td{background:var(--soft);font-weight:700}
-
-/* regie */
-.regie{border-top:1px dashed var(--line)}
-.regie summary{cursor:pointer;font:800 22px "Bodoni Moda",serif;min-height:48px;display:flex;align-items:center}
-.regie .in{display:grid;gap:16px;margin-top:10px}
-.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:0 14px}
-.ticks label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
-.ticks input{min-height:0;width:22px;height:22px;flex:none;accent-color:var(--wine)}
-.ranks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px 16px}
-.ranks label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.note{font-size:14px;color:var(--mute)}
-.regie .row{display:flex;flex-wrap:wrap;gap:10px}
 
 footer{background:var(--wine2);color:#e9c7d1;font-size:14px}
 footer .wrap{display:grid;gap:8px}
@@ -222,9 +211,8 @@ footer .wrap{display:grid;gap:8px}
   <ol class="steps" id="steps"></ol>
 </div></header>
 <main id="main"></main>
-<div id="regie"></div>
 <footer class="band"><div class="wrap">
-  <p>Barème : 1 point par Miss de ton top 12 retenue par le jury, 2 points par finaliste trouvée dans ton top 5, 5 points si ta Miss France est élue. Total sur 27.</p>
+  <p>Barème : 1 point par Miss de ton top 12 retenue par le jury, 2 points par finaliste trouvée dans ton top 5, puis sur le podium 5 points pour la bonne Miss France et 2 points par dauphine à la bonne place. Total sur 35.</p>
   <p>Candidates de l'élection du 12 décembre 2026 (Miss France 2027). Âges, tailles et métiers d'après la fiche TF1 Pro relayée par paillettes-et-mauvaise-foi.fr. Photos officielles : Sipa pour TF1.</p>
   <p id="mode">Connexion à la partie partagée…</p>
 </div></footer>
@@ -270,32 +258,39 @@ const CANDS = DATA.map(([id,region,name,age,height,job],i)=>({id,region,name,age
 const byId = Object.fromEntries(CANDS.map(c=>[c.id,c]));
 const pic = (c,lazy=true)=>SIL+(c.photo?`<img src="${esc(c.photo)}" alt="Portrait de ${esc(c.name)}, Miss ${esc(c.region)}"${lazy?' loading="lazy"':''}>`:`<span class="sash">Miss ${esc(c.region)}</span>`);
 const RANKS = ['Miss France 2027','1re dauphine','2e dauphine','3e dauphine','4e dauphine'];
-const STEPS = [['pseudo','Pseudo'],['top12','Top 12'],['top5','Top 5'],['final','Résultat']];
+const STEPS = [['pseudo','Pseudo'],['top12','Top 12'],['top5','Top 5'],['rank','Podium'],['final','Résultat']];
 const LS = 'pronos-miss:';
 const lsGet = (k,d)=>{try{return JSON.parse(localStorage.getItem(LS+k))??d}catch(e){return d}};
 const lsSet = (k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
-const BLANK_ME = ()=>({pseudo:'',top12:[],top5:[],fav:null,v12:false,v5:false});
-const BLANK_OFF = ()=>({stage:'top12',top12:[],rank:[],lock:false});
+const BLANK_ME = ()=>({pseudo:'',top12:[],top5:[],rank:[],v12:false,v5:false,vr:false});
+const BLANK_OFF = ()=>({stage:'top12',top12:[],top5:[],rank:[],lock:false});
 
 let me = Object.assign(BLANK_ME(), lsGet('me',{}));
 let off = Object.assign(BLANK_OFF(), lsGet('off',{}));
-let players = {}, uid = null, db = null, admin = false, online = false, view = null, q = '', seg = 'all', ficheId = null;
+let players = {}, uid = null, db = null, online = false, view = null, q = '', seg = 'all', ficheId = null;
 
 const $ = s=>document.querySelector(s);
 const main = $('#main'), dock = $('#dock'), fiche = $('#fiche'), picker = $('#picker');
 
 function toast(t){const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('show'),2600)}
 
-/* stage helpers */
+/* étapes : top12 (choisir 12 parmi 31) → top5 (choisir 5 parmi les 12 officielles) → rank (classer les 5 officielles) → final */
+const STAGES = {
+  top12:{n:12,key:'top12',done:'v12',label:'top 12'},
+  top5:{n:5,key:'top5',done:'v5',label:'top 5'},
+  rank:{n:5,key:'rank',done:'vr',label:'podium'}
+};
 const current = ()=>(!me.pseudo||view==='pseudo')?'pseudo':off.stage;
-const N = ()=>off.stage==='top5'?5:12;
-const SEL = ()=>N()===12?me.top12:(me.top5||[]);
-const DONE = ()=>N()===12?me.v12:me.v5;
+const ST = ()=>STAGES[off.stage]||STAGES.top12;
+const N = ()=>ST().n;
+const isRank = ()=>off.stage==='rank';
+const SEL = ()=>me[ST().key]||[];
+const DONE = ()=>!!me[ST().done];
 const LOCK = ()=>!!off.lock;
-const picking = ()=>{const v=current();return v==='top12'||v==='top5'};
+const picking = ()=>{const v=current();return v==='top12'||v==='top5'||v==='rank'};
 const RSHORT = ['MF','1re','2e','3e','4e'];
-const filled5 = ()=>(me.top5||[]).filter(Boolean).length;
-const COUNT = ()=>N()===12?me.top12.length:filled5();
+const COUNT = ()=>SEL().filter(Boolean).length;
+function pool(){return off.stage==='top5'?off.top12.slice():off.stage==='rank'?off.top5.slice():CANDS.map(c=>c.id)}
 
 /* étoiles et remarques : personnelles, gardées sur ce téléphone */
 let stars = lsGet('stars',[]), notes = lsGet('notes',{});
@@ -303,37 +298,37 @@ function toggleStar(id){const i=stars.indexOf(id);if(i>-1)stars.splice(i,1);else
 function setNote(id,v){if(v.trim())notes[id]=v.slice(0,300);else delete notes[id];clearTimeout(setNote.t);setNote.t=setTimeout(()=>lsSet('notes',notes),300);paintNote(id)}
 function paintNote(id){document.querySelectorAll(`[data-nt="${id}"]`).forEach(p=>{const t=notes[id]||'';p.hidden=!t;p.textContent=t?'« '+t+' »':''})}
 
-/* scoring : top 5 = tableau ordonné [Miss France, 1re … 4e dauphine] */
-/* un top complet compte, même sans avoir touché « Valider » avant la fermeture des votes */
-const has12 = p=>!!p.v12||(p.top12||[]).length===12;
-const has5 = p=>!!p.v5||(p.top5||[]).filter(Boolean).length===5;
-const n1 = p=>has12(p)?p.top12.filter(id=>off.top12.includes(id)).length:0;
-const n2 = p=>has5(p)?p.top5.filter(id=>id&&off.rank.includes(id)).length*2:0;
-const bon = p=>has5(p)&&p.top5[0]&&p.top5[0]===off.rank[0]?5:0;
-const tot = p=>n1(p)+(off.stage==='final'?n2(p)+bon(p):0);
+/* barème : top 12 → 1 pt par Miss retenue (12) ; top 5 → 2 pts par finaliste (10) ;
+   podium → 5 pts pour la Miss France, 2 pts par dauphine à la bonne place (13). Total 35.
+   Un choix complet compte, même sans avoir touché « Valider » avant la fermeture des votes. */
+const full = (p,k,n)=>!!p['v'+(k==='rank'?'r':k.slice(3))]||(p[k]||[]).filter(Boolean).length===n;
+const s12 = p=>full(p,'top12',12)?p.top12.filter(id=>off.top12.includes(id)).length:0;
+const s5 = p=>full(p,'top5',5)?p.top5.filter(id=>off.top5.includes(id)).length*2:0;
+const sR = p=>{if(!full(p,'rank',5))return 0;return (p.rank||[]).reduce((t,id,i)=>t+(id&&id===off.rank[i]?(i===0?5:2):0),0)};
+const reached = st=>['top12','top5','rank','final'].indexOf(off.stage)>['top12','top5','rank','final'].indexOf(st);
+const tot = p=>(reached('top12')?s12(p):0)+(reached('top5')?s5(p):0)+(off.stage==='final'?sR(p):0);
 
 /* saving: one write at a time per doc */
 function writer(path,get,key){let busy=false,again=false;return async function save(){lsSet(key,get());if(!db)return;if(busy){again=true;return}busy=true;try{await db.doc(path()).set(get());if(key==='me')lsSet('synced',uid)}catch(e){toast('Enregistrement refusé : '+(e&&e.message||'erreur'))}busy=false;if(again){again=false;save()}}}
 const saveMe = writer(()=>'players/'+uid,()=>({...me,uid,at:Date.now()}),'me');
-const saveOff = writer(()=>'official/results',()=>off,'off');
 
 function render(){
   const v = current(), idx = STEPS.findIndex(s=>s[0]===v);
   $('#steps').innerHTML = STEPS.map(([k,l],i)=>`<li class="${i===idx?'on':i<idx?'done':''}"${i===idx?' aria-current="step"':''}>${l}</li>`).join('');
   const mb = $('#mebtn'); mb.hidden = !me.pseudo||v==='pseudo'; mb.textContent = me.pseudo; mb.setAttribute('aria-label','Modifier ton pseudo, '+me.pseudo); mb.title='Modifier ton pseudo';
-  main.innerHTML = v==='pseudo'?pseudoView():v==='top12'?pickView(12):v==='top5'?note1View()+pickView(5):finalView();
+  main.innerHTML = v==='pseudo'?pseudoView():v==='top12'?pickView():v==='top5'?scoreView('top12')+pickView():v==='rank'?scoreView('top5')+pickView():finalView();
   if(v==='pseudo') $('#fp').addEventListener('submit',onPseudo);
   const qi=$('#q'); if(qi){qi.value=q;qi.addEventListener('input',()=>{q=qi.value;filter()})}
   if(picking()) refresh(); else {renderDock(); if(fiche.open) fiche.close(); if(picker.open) picker.close()}
-  renderBoard(); renderRegie();
+  renderBoard();
 }
 
 function pseudoView(){
   return `<section class="hero band"><div class="stage">${STAGE}</div>
     <div class="txt">
-      <p class="kick">Le jeu des pronostics · samedi 12 décembre</p>
+      <p class="kick">Le jeu des pronostics de l'élection</p>
       <h1>Qui sera Miss France 2027&nbsp;?</h1>
-      <p class="lead">Fais ton top 12 parmi les 31 candidates, découvre ta note après le choix du jury, puis classe ton top 5.</p>
+      <p class="lead">Fais ton top 12 parmi les 31 candidates, puis ton top 5 parmi les 12 retenues, et enfin classe le podium.</p>
       <form id="fp"><label for="pseudo">Ton pseudo</label>
         <input id="pseudo" maxlength="24" autocomplete="nickname" enterkeyhint="go" required value="${esc(me.pseudo)}" placeholder="Ex. ReineDeLaSoirée">
         <button class="gold">${me.pseudo?'Valider mon pseudo':'Entrer en scène'}</button>
@@ -341,8 +336,8 @@ function pseudoView(){
     </div></section>
   <section class="band"><div class="wrap rules">
     <div class="rule"><b>12 pts</b><h3>Ton top 12</h3><p>Avant le verdict du jury, choisis 12 Miss. Un point par Miss vue juste.</p></div>
-    <div class="rule"><b>10 pts</b><h3>Ton top 5</h3><p>Parmi les 12 retenues, classe tes 5 finalistes. Deux points par finaliste trouvée.</p></div>
-    <div class="rule"><b>+5</b><h3>Ta Miss France</h3><p>Celle que tu classes première rapporte cinq points de bonus si elle est élue.</p></div>
+    <div class="rule"><b>10 pts</b><h3>Ton top 5</h3><p>Parmi les 12 retenues, choisis tes 5 finalistes. Deux points par finaliste trouvée.</p></div>
+    <div class="rule"><b>13 pts</b><h3>Ton podium</h3><p>Classe les 5 finalistes : cinq points pour la Miss France, deux par dauphine à la bonne place.</p></div>
   </div></section>`;
 }
 
@@ -355,29 +350,32 @@ function cardHTML(c){
   </article>`;
 }
 
-function pickView(n){
-  const pool = n===12?CANDS:off.top12.map(id=>byId[id]).filter(Boolean);
+function pickView(){
+  const st=off.stage, ids=pool(), {n,label}=ST();
+  const sub={top12:'Touche une photo pour voir sa fiche et noter ta remarque. Mets une étoile aux Miss qui te plaisent, puis choisis tes 12. Tu peux changer d\'avis jusqu\'à la fermeture des votes.',
+    top5:'Voici les 12 Miss retenues par le jury. Choisis les 5 que tu vois en finale.',
+    rank:'Voici les 5 finalistes. Touche chaque rang pour y placer une Miss, de ta Miss France à ta 4e dauphine.'}[st];
   return `<section class="band"><div class="wrap">
-      <h2>${n===12?'Ton top 12':'Ton top 5'}</h2>
-      <p class="sub">${n===12?'Touche une photo pour voir sa fiche et noter ta remarque. Mets une étoile aux Miss qui te plaisent, puis choisis tes 12. Tu peux changer d\'avis jusqu\'à la fermeture des votes.':'Voici les 12 Miss retenues par le jury. Touche chaque rang pour y placer une Miss, de ta Miss France à ta 4e dauphine.'}</p>
-      ${LOCK()?`<p class="closed">Les votes du top ${n} sont fermés : on attend le verdict du jury.</p>`:''}
-      ${n===12?`<div class="tools"><input id="q" type="search" enterkeyhint="search" placeholder="Chercher une région ou un prénom" aria-label="Chercher une candidate">
+      <h2>${st==='rank'?'Ton podium':'Ton '+label}</h2>
+      <p class="sub">${sub}</p>
+      ${LOCK()?`<p class="closed">Les votes du ${label} sont fermés : on attend le verdict.</p>`:''}
+      ${st==='top12'?`<div class="tools"><input id="q" type="search" enterkeyhint="search" placeholder="Chercher une région ou un prénom" aria-label="Chercher une candidate">
         <div class="seg" role="group" aria-label="Filtrer"><button data-seg="all">Toutes (31)</button><button data-seg="star" id="segstar">Étoilées</button><button data-seg="mine" id="segmine">Mon top</button></div></div>`
-      :`<div class="rankbox" id="rankbox"></div><h3 class="sub2">Les 12 retenues</h3>`}
-      <div class="grid">${pool.map(cardHTML).join('')}</div>
+      :st==='rank'?`<div class="rankbox" id="rankbox"></div><h3 class="sub2">Les 5 finalistes</h3>`:'<div style="height:16px"></div>'}
+      <div class="grid">${ids.map(id=>byId[id]).filter(Boolean).map(cardHTML).join('')}</div>
       <p id="noresult" class="empty" hidden></p>
     </div></section>`;
 }
 
 /* patch the cards in place: no image reload on each tap */
 function refresh(){
-  const n=N(), sel=SEL(), done=DONE(), lk=LOCK();
+  const n=N(), sel=SEL(), done=DONE(), lk=LOCK(), rk5=isRank();
   document.querySelectorAll('[data-card]').forEach(el=>{
     const id=el.dataset.card, i=sel.indexOf(id), on=i>-1;
     el.classList.toggle('sel',on);
-    const rk=el.querySelector('.rk'); rk.hidden=!on; rk.textContent=on?(n===5?RSHORT[i]:i+1):'';
+    const rk=el.querySelector('.rk'); rk.hidden=!on; rk.textContent=on?(rk5?RSHORT[i]:i+1):'';
     const b=el.querySelector('.pick'); b.classList.toggle('on',on);
-    if(n===12){b.textContent=on?'Retirer':'Choisir';b.disabled=done||lk||(!on&&sel.length>=12);b.setAttribute('aria-label',(on?'Retirer ':'Choisir ')+byId[id].name)}
+    if(!rk5){b.textContent=on?'Retirer':'Choisir';b.disabled=done||lk||(!on&&COUNT()>=n);b.setAttribute('aria-label',(on?'Retirer ':'Choisir ')+byId[id].name)}
     else{b.textContent=on?RANKS[i]:'Classer';b.disabled=done||lk;b.setAttribute('aria-label',(on?'Changer la place de ':'Classer ')+byId[id].name)}
     const s=stars.includes(id), st=el.querySelector('.starbtn'); st.classList.toggle('on',s); st.setAttribute('aria-pressed',s);
     paintNote(id);
@@ -392,39 +390,39 @@ function refresh(){
 
 function renderRankbox(){
   const box=$('#rankbox'); if(!box) return;
-  const t=me.top5||[], dis=DONE()||LOCK();
-  box.classList.toggle('dis',dis);
+  const t=me.rank||[];
+  box.classList.toggle('dis',DONE()||LOCK());
   box.innerHTML=RANKS.map((l,i)=>{const c=byId[t[i]];return `<button class="rrow${c?' full':''}${i===0?' first':''}" data-slot="${i}" aria-label="${l} : ${c?esc(c.name):'à choisir'}"><span class="rl">${l}</span>${c?`<img src="${esc(c.photo)}" alt=""><span class="rn"><b>${esc(c.region)}</b><small>${esc(c.name)}</small></span>`:'<span class="rn"><small>Touche pour choisir</small></span>'}</button>`}).join('');
 }
 
 function filter(){
   const t=norm(q.trim()), sel=SEL(); let shown=0;
-  document.querySelectorAll('[data-card]').forEach(c=>{const id=c.dataset.card;const ok=(!t||c.dataset.s.includes(t))&&(seg==='all'||(seg==='star'?stars.includes(id):sel.includes(id)));c.hidden=!ok;if(ok)shown++});
+  document.querySelectorAll('[data-card]').forEach(c=>{const id=c.dataset.card;const ok=(!t||c.dataset.s.includes(t))&&(seg==='all'||off.stage!=='top12'||(seg==='star'?stars.includes(id):sel.includes(id)));c.hidden=!ok;if(ok)shown++});
   const e=$('#noresult'); if(e){e.hidden=shown>0;e.textContent=t?'Aucune candidate ne correspond.':seg==='star'?'Aucune étoile pour l\'instant : touche ★ sur une photo.':'Tu n\'as encore choisi personne.'}
 }
 
 function renderDock(){
   if(!picking()){dock.hidden=true;dock.innerHTML='';return}
-  const n=N(), sel=SEL(), done=DONE(), cnt=COUNT(), ready=cnt===n, lk=LOCK();
-  const avs=Array.from({length:n},(_,i)=>{const c=byId[sel[i]];return c?`<button class="av full${n===5&&i===0?' fav':''}" data-info="${c.id}" aria-label="Fiche de ${esc(c.name)}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc(c.region.slice(0,2))}</button>`:`<span class="av" aria-hidden="true">${n===5?RSHORT[i]:i+1}</span>`}).join('');
-  const msg = lk?'Votes fermés, place au jury':done?`Top ${n} enregistré`:ready?'Prêt à valider':`Encore ${n-cnt} à ${n===5?'classer':'choisir'}`;
+  const n=N(), sel=SEL(), done=DONE(), cnt=COUNT(), ready=cnt===n, lk=LOCK(), rk5=isRank();
+  const avs=Array.from({length:n},(_,i)=>{const c=byId[sel[i]];return c?`<button class="av full${rk5&&i===0?' fav':''}" data-info="${c.id}" aria-label="Fiche de ${esc(c.name)}">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc(c.region.slice(0,2))}</button>`:`<span class="av" aria-hidden="true">${rk5?RSHORT[i]:i+1}</span>`}).join('');
+  const what=rk5?'Podium':'Top '+n;
+  const msg = lk?'Votes fermés, place au jury':done?`${what} enregistré`:ready?'Prêt à valider':`Encore ${n-cnt} à ${rk5?'classer':'choisir'}`;
   dock.hidden=false;
   dock.innerHTML=`<div class="in"><div class="avs">${avs}</div>
     <div class="cnt"><b>${cnt}<small> / ${n}</small></b><span>${msg}</span></div>
     ${lk?'':done?`<button class="ghost" data-go="edit">Modifier</button>`:`<button class="gold" data-go="validate" ${ready?'':'disabled'}>Valider</button>`}</div>`;
 }
 
-function pool(){return off.stage==='top5'?off.top12.slice():CANDS.map(c=>c.id)}
 function openFiche(id){ficheId=id;renderFiche();if(!fiche.open)fiche.showModal();fiche.scrollTop=0}
 function renderFiche(){
   const c=byId[ficheId]; if(!c) return;
-  const n=N(), sel=SEL(), done=DONE(), lk=LOCK(), on=sel.includes(c.id), p=pool(), i=p.indexOf(c.id);
-  const canPick=picking()&&i>-1&&!lk, full=n===12&&!on&&sel.length>=12, st=stars.includes(c.id);
+  const {n,label}=ST(), sel=SEL(), done=DONE(), lk=LOCK(), on=sel.includes(c.id), p=pool(), i=p.indexOf(c.id), rk5=isRank();
+  const canPick=picking()&&i>-1&&!lk, isFull=!rk5&&!on&&COUNT()>=n, st=stars.includes(c.id);
   const keep=document.activeElement&&document.activeElement.id==='note';
-  const hintDone=`<p class="hint">Ton top ${n} est validé : touche « Modifier » en bas pour le changer.</p>`;
+  const hintDone=`<p class="hint">Ton ${rk5?'podium':label} est validé : touche « Modifier » en bas pour le changer.</p>`;
   let acts='';
-  if(canPick&&n===12) acts=`<div class="acts"><button data-pick="${c.id}" class="${on?'ghost':'gold'}" ${done||full?'disabled':''}>${on?'Retirer de mon top 12':'Ajouter à mon top 12'}</button></div>${done?hintDone:full?'<p class="hint">Ton top 12 est complet : retire une Miss pour en ajouter une autre.</p>':''}`;
-  if(canPick&&n===5){const r=sel.indexOf(c.id);acts=`<div><p class="lbl">Sa place dans ton classement</p><div class="rchips">${RANKS.map((l,k)=>`<button class="${r===k?'gold':'ghost'}" data-place="${k}" ${done?'disabled':''} aria-pressed="${r===k}">${l}</button>`).join('')}${r>-1?`<button class="ghost" data-place="-1" ${done?'disabled':''}>Retirer</button>`:''}</div></div>${done?hintDone:''}`}
+  if(canPick&&!rk5) acts=`<div class="acts"><button data-pick="${c.id}" class="${on?'ghost':'gold'}" ${done||isFull?'disabled':''}>${on?'Retirer de mon '+label:'Ajouter à mon '+label}</button></div>${done?hintDone:isFull?`<p class="hint">Ton ${label} est complet : retire une Miss pour en ajouter une autre.</p>`:''}`;
+  if(canPick&&rk5){const r=sel.indexOf(c.id);acts=`<div><p class="lbl">Sa place sur ton podium</p><div class="rchips">${RANKS.map((l,k)=>`<button class="${r===k?'gold':'ghost'}" data-place="${k}" ${done?'disabled':''} aria-pressed="${r===k}">${l}</button>`).join('')}${r>-1?`<button class="ghost" data-place="-1" ${done?'disabled':''}>Retirer</button>`:''}</div></div>${done?hintDone:''}`}
   fiche.innerHTML=`<div class="pic" style="--h:${c.h}" id="fpic"><span class="grab" aria-hidden="true"></span>${pic(c,false)}<button class="x" data-go="close" aria-label="Fermer la fiche">×</button></div>
     <div class="body">
       <div class="fhead"><div><h2>Miss ${esc(c.region)}</h2><p class="kick" style="margin-top:6px;font-size:18px">${esc(c.name)}</p></div>
@@ -440,54 +438,59 @@ function renderFiche(){
 }
 function navFiche(d){const p=pool(),i=p.indexOf(ficheId),j=i+d;if(i>-1&&j>=0&&j<p.length){ficheId=p[j];renderFiche()}}
 
-/* top 5 : choisir la Miss d'un rang */
+/* podium : choisir la Miss d'un rang parmi les 5 finalistes officielles */
 let pickSlot=0;
-function openPicker(i){if(DONE())return toast('Ton top 5 est validé : touche « Modifier » pour le changer.');if(LOCK())return toast('Les votes sont fermés.');pickSlot=i;renderPicker();if(!picker.open)picker.showModal();picker.scrollTop=0}
+function openPicker(i){if(DONE())return toast('Ton podium est validé : touche « Modifier » pour le changer.');if(LOCK())return toast('Les votes sont fermés.');pickSlot=i;renderPicker();if(!picker.open)picker.showModal();picker.scrollTop=0}
 function renderPicker(){
-  const t=me.top5||[];
-  picker.innerHTML=`<div class="body"><div class="phead"><div><p class="kick">Ton classement</p><h2>${RANKS[pickSlot]}</h2></div><button class="ghost x2" data-go="pclose" aria-label="Fermer">×</button></div>
-    <div class="pgrid">${off.top12.map(id=>{const c=byId[id];if(!c)return'';const r=t.indexOf(id);return `<button class="th${r===pickSlot?' on':''}" data-put="${id}" aria-label="Miss ${esc(c.region)}, ${esc(c.name)}${r>-1?', '+RANKS[r]:''}"><img src="${esc(c.photo)}" alt=""><span>${esc(c.region)}</span>${r>-1&&r!==pickSlot?`<em>${RSHORT[r]}</em>`:''}${stars.includes(id)?'<i aria-hidden="true">★</i>':''}</button>`}).join('')}</div>
+  const t=me.rank||[];
+  picker.innerHTML=`<div class="body"><div class="phead"><div><p class="kick">Ton podium</p><h2>${RANKS[pickSlot]}</h2></div><button class="ghost x2" data-go="pclose" aria-label="Fermer">×</button></div>
+    <div class="pgrid">${off.top5.map(id=>{const c=byId[id];if(!c)return'';const r=t.indexOf(id);return `<button class="th${r===pickSlot?' on':''}" data-put="${id}" aria-label="Miss ${esc(c.region)}, ${esc(c.name)}${r>-1?', '+RANKS[r]:''}"><img src="${esc(c.photo)}" alt=""><span>${esc(c.region)}</span>${r>-1&&r!==pickSlot?`<em>${RSHORT[r]}</em>`:''}${stars.includes(id)?'<i aria-hidden="true">★</i>':''}</button>`}).join('')}</div>
     ${t[pickSlot]?'<button class="ghost" data-put="">Vider ce rang</button>':''}
     <p class="hint">Choisir une Miss déjà classée échange les deux places.</p></div>`;
 }
 function place(id,pos){
   if(!id||DONE()||LOCK()) return;
-  const t=[0,1,2,3,4].map(k=>(me.top5||[])[k]||null), cur=t.indexOf(id);
+  const t=[0,1,2,3,4].map(k=>(me.rank||[])[k]||null), cur=t.indexOf(id);
   if(pos<0){if(cur>-1)t[cur]=null}
   else{const other=t[pos];t[pos]=id;if(cur>-1&&cur!==pos)t[cur]=other}
-  me.top5=t; me.fav=t[0]; saveMe(); refresh();
-  if(pos>=0&&t.every(Boolean)) toast('Classement complet : valide-le en bas.');
+  me.rank=t; saveMe(); refresh();
+  if(pos>=0&&t.every(Boolean)) toast('Podium complet : valide-le en bas.');
 }
 
-
-function note1View(){
-  const s = n1(me);
+/* note après une étape officielle : top12 → note sur 12, top5 → cumul sur 22 */
+function scoreView(after){
+  const a=s12(me), b=after==='top5'?s5(me):0, max=after==='top5'?22:12, s=a+b;
+  const ids=after==='top5'?off.top5:off.top12, mine=after==='top5'?me.top5:me.top12, ok=full(me,after,after==='top5'?5:12);
+  const good=after==='top5'?b/10:a/12;
   return `<section class="band scoreband"><div class="wrap">
-    <div class="big">${s}<small> / 12</small></div>
-    <div style="display:grid;gap:10px"><h2>Ta première note</h2>
-      <p>${has12(me)?(s>=8?'Bel œil : tu as senti le jury.':s>=5?'Pas mal, la suite peut tout changer.':'Le jury n\'a pas suivi ton cœur. Rattrape-toi sur le top 5.'):'Tu n\'avais pas validé de top 12 : zéro point sur cette étape, mais le top 5 reste ouvert.'}</p>
-      <div class="chips">${off.top12.map(id=>{const c=byId[id];if(!c)return'';const hit=has12(me)&&me.top12.includes(id);return `<span class="chip${hit?' hit':''}">${esc(c.region)}${hit?' · trouvée':''}</span>`}).join('')}</div>
+    <div class="big">${s}<small> / ${max}</small></div>
+    <div style="display:grid;gap:10px"><h2>${after==='top5'?'Ta note après le top 5':'Ta première note'}</h2>
+      ${after==='top5'?`<p>Top 12 : ${a} / 12 · Top 5 : ${b} / 10</p>`:''}
+      <p>${ok?(good>=.66?'Bel œil : tu as senti le jury.':good>=.4?'Pas mal, la suite peut tout changer.':'Le jury n\'a pas suivi ton cœur. Rattrape-toi sur la suite.'):`Tu n'avais pas de ${after==='top5'?'top 5':'top 12'} complet : zéro point sur cette étape, mais la suite reste ouverte.`}</p>
+      <div class="chips">${ids.map(id=>{const c=byId[id];if(!c)return'';const hit=ok&&mine.includes(id);return `<span class="chip${hit?' hit':''}">${esc(c.region)}${hit?' · trouvée':''}</span>`}).join('')}</div>
     </div></div></section>
-    <section class="band" style="padding-bottom:0"><div class="wrap"><h2>Classement après le top 12</h2><div id="board"></div></div></section>`;
+    <section class="band" style="padding-bottom:0"><div class="wrap"><h2>Classement des joueurs</h2><div id="board"></div></div></section>`;
 }
 
 function finalView(){
   const r = off.rank.map(id=>byId[id]).filter(Boolean), w = r[0];
-  const a=n1(me),b=n2(me),c=bon(me),t=a+b+c;
+  const a=s12(me),b=s5(me),c=sR(me),t=a+b+c;
   const bar=(l,v,m,cls='')=>`<div class="bar ${cls}"><span>${l}</span><div class="track"><i style="width:${m?v/m*100:0}%"></i></div><b>${v} / ${m}</b></div>`;
-  const mine = id=>(me.top5||[]).includes(id)?' mine':'';
+  const placed = i=>(me.rank||[])[i]&&me.rank[i]===off.rank[i];
+  const mine = i=>placed(i)?' mine':'';
+  const verdict = i=>placed(i)?`<p class="okp">Bien placée : +${i===0?5:2}</p>`:'';
   return `<section class="band"><div class="wrap">
     <h2>Le verdict</h2>
     <div class="podium">
-      ${w?`<div class="win${mine(w.id)}"><div class="pic" style="--h:${w.h}">${pic(w,false)}</div>
+      ${w?`<div class="win${mine(0)}"><div class="pic" style="--h:${w.h}">${pic(w,false)}</div>
         <div class="txt"><p class="kick">Miss France 2027</p><h3>Miss ${esc(w.region)}</h3><p>${esc(w.name)} · ${w.age} ans · ${esc(w.job)}</p>
-        <p style="margin-top:6px;font-weight:700;color:var(--gold2)">${(me.top5||[])[0]===w.id?'Tu l\'avais classée Miss France : +5 points.':(me.top5||[]).includes(w.id)?'Elle était dans ton top 5.':'Elle n\'était pas dans ton top 5.'}</p></div></div>`:''}
-      ${r.slice(1).map((c,i)=>`<div class="pod${mine(c.id)}"><div class="pic" style="--h:${c.h}">${pic(c)}</div><div class="meta"><p>${RANKS[i+1]}</p><h3>${esc(c.region)}</h3><p>${esc(c.name)}</p></div></div>`).join('')}
+        <p style="margin-top:6px;font-weight:700;color:var(--gold2)">${placed(0)?'Tu l\'avais classée Miss France : +5 points.':(me.top5||[]).includes(w.id)?'Elle était dans ton top 5.':'Elle n\'était pas dans ton top 5.'}</p></div></div>`:''}
+      ${r.slice(1).map((c,i)=>`<div class="pod${mine(i+1)}"><div class="pic" style="--h:${c.h}">${pic(c)}</div><div class="meta"><p>${RANKS[i+1]}</p><h3>${esc(c.region)}</h3><p>${esc(c.name)}</p>${verdict(i+1)}</div></div>`).join('')}
     </div>
   </div></section>
   <section class="band" style="background:var(--soft)"><div class="wrap split">
-    <div><h2>Ta note : ${t} / 27</h2>
-      <div class="bars">${bar('Top 12',a,12)}${bar('Top 5',b,10)}${bar('Miss France',c,5)}${bar('Total',t,27,'tot')}</div></div>
+    <div><h2>Ta note : ${t} / 35</h2>
+      <div class="bars">${bar('Top 12',a,12)}${bar('Top 5',b,10)}${bar('Podium',c,13)}${bar('Total',t,35,'tot')}</div></div>
     <div><h2>Classement</h2><div id="board"></div></div>
   </div></section>`;
 }
@@ -496,27 +499,11 @@ function renderBoard(){
   const el = $('#board'); if(!el) return;
   const list = Object.values(online?players:{local:me}).filter(p=>p&&p.pseudo);
   if(online&&me.pseudo&&!list.some(p=>p.uid===uid)) list.push({...me,uid});
-  const fin = off.stage==='final';
+  const show5=reached('top5'), fin=off.stage==='final';
   list.sort((x,y)=>tot(y)-tot(x)||String(x.pseudo).localeCompare(y.pseudo));
   if(!list.length){el.innerHTML='<p class="empty">Aucun joueur pour l\'instant.</p>';return}
   let rank=0,prev=null;
-  el.innerHTML = `<table><thead><tr><th>#</th><th>Joueur</th><th class="n">Top 12</th>${fin?'<th class="n">Top 5</th><th class="n">Total</th>':''}</tr></thead><tbody>${list.map((p,i)=>{const s=tot(p);if(s!==prev){rank=i+1;prev=s}const isMe=online?p.uid===uid:true;return `<tr class="${isMe?'me':''}"><td>${rank}</td><td class="p">${esc(p.pseudo)}</td><td class="n">${n1(p)}</td>${fin?`<td class="n">${n2(p)+bon(p)}</td><td class="n"><b>${s}</b></td>`:''}</tr>`}).join('')}</tbody></table>`;
-}
-
-function renderRegie(){
-  const el = $('#regie');
-  if(!admin){el.innerHTML='';return}
-  const wasOpen = el.querySelector('details')?.open;
-  const fin = off.stage==='final';
-  el.innerHTML = `<section class="band regie"><div class="wrap"><details ${wasOpen?'open':''}><summary>Régie de l'organisateur</summary><div class="in">
-    <p class="note">${online?'Les joueurs voient chaque étape quand tu la publies.':'Mode démo : sans partie partagée, la régie ne change que cet appareil.'} Étape en cours : <b>${({top12:'pronos du top 12',top5:'pronos du top 5',final:'résultat publié'})[off.stage]}</b>.</p>
-    <h3>Les 12 retenues par le jury (${off.top12.length} / 12)</h3>
-    <div class="ticks">${CANDS.map(c=>`<label><input type="checkbox" data-off="${c.id}" ${off.top12.includes(c.id)?'checked':''} ${off.stage!=='top12'||(!off.top12.includes(c.id)&&off.top12.length>=12)?'disabled':''}>${esc(c.region)}</label>`).join('')}</div>
-    <div class="row">${off.stage==='top12'?`<button data-pub="top5" ${off.top12.length===12?'':'disabled'}>Publier le top 12 officiel</button>`:`<button class="ghost" data-pub="top12">Rouvrir les pronos du top 12</button>`}</div>
-    ${off.stage!=='top12'?`<h3>Classement final</h3>
-    <div class="ranks">${RANKS.map((l,i)=>`<label for="rk${i}">${l}<select id="rk${i}" data-rank="${i}" ${fin?'disabled':''}><option value="">—</option>${off.top12.map(id=>`<option value="${id}" ${off.rank[i]===id?'selected':''}>Miss ${esc(byId[id].region)}</option>`).join('')}</select></label>`).join('')}</div>
-    <div class="row">${fin?`<button class="ghost" data-pub="top5">Rouvrir les pronos du top 5</button>`:`<button class="gold" data-pub="final">Publier le résultat final</button>`}</div>`:''}
-  </div></details></div></section>`;
+  el.innerHTML = `<table><thead><tr><th>#</th><th>Joueur</th><th class="n">Top 12</th>${show5?'<th class="n">Top 5</th>':''}${fin?'<th class="n">Podium</th>':''}${show5?'<th class="n">Total</th>':''}</tr></thead><tbody>${list.map((p,i)=>{const s=tot(p);if(s!==prev){rank=i+1;prev=s}const isMe=online?p.uid===uid:true;return `<tr class="${isMe?'me':''}"><td>${rank}</td><td class="p">${esc(p.pseudo)}</td><td class="n">${s12(p)}</td>${show5?`<td class="n">${s5(p)}</td>`:''}${fin?`<td class="n">${sR(p)}</td>`:''}${show5?`<td class="n"><b>${s}</b></td>`:''}</tr>`}).join('')}</tbody></table>`;
 }
 
 function onPseudo(e){
@@ -528,30 +515,18 @@ function onPseudo(e){
 }
 
 function pick(id){
-  if(N()!==12){openFiche(id);return}
+  if(isRank()){openFiche(id);return}
   if(DONE()||LOCK()) return;
-  const arr=me.top12, i=arr.indexOf(id);
+  const {n,key,label}=ST(), arr=me[key]=me[key]||[], i=arr.indexOf(id);
   if(i>-1) arr.splice(i,1);
-  else if(arr.length<12){arr.push(id);if(arr.length===12)toast('Top 12 complet : valide-le en bas.')}
+  else if(arr.length<n){arr.push(id);if(arr.length===n)toast(`${label[0].toUpperCase()+label.slice(1)} complet : valide-le en bas.`)}
   saveMe(); refresh();
 }
 
 function validate(){
-  if(LOCK()) return;
-  const n=N();
-  if(n===12&&me.top12.length===12) me.v12=true;
-  if(n===5&&filled5()===5) me.v5=true;
+  if(LOCK()||COUNT()!==N()) return;
+  me[ST().done]=true;
   saveMe(); refresh(); toast('C\'est enregistré !');
-}
-
-function publish(st){
-  if(st==='top5'&&off.top12.length!==12) return toast('Coche exactement 12 Miss.');
-  if(st==='final'){
-    const r=off.rank.slice(0,5);
-    if(r.length<5||r.some(x=>!x)||new Set(r).size!==5) return toast('Attribue les 5 places à 5 Miss différentes.');
-  }
-  if(st==='top5') off.rank=off.rank.filter(id=>off.top12.includes(id));
-  off.stage=st; saveOff(); render(); toast('Étape publiée.');
 }
 
 document.addEventListener('click',e=>{
@@ -560,22 +535,16 @@ document.addEventListener('click',e=>{
   if(d.pick) pick(d.pick);
   else if(d.star) toggleStar(d.star);
   else if(d.slot) openPicker(+d.slot);
-  else if('put' in d){if(d.put)place(d.put,pickSlot);else place((me.top5||[])[pickSlot],-1);picker.close()}
+  else if('put' in d){if(d.put)place(d.put,pickSlot);else place((me.rank||[])[pickSlot],-1);picker.close()}
   else if(d.place) place(ficheId,+d.place);
   else if(d.go==='pclose') picker.close();
   else if(d.info) openFiche(d.info);
   else if(d.nav) navFiche(+d.nav);
   else if(d.seg){seg=d.seg;refresh();window.scrollTo({top:$('.tools').getBoundingClientRect().top+scrollY-12})}
   else if(d.go==='validate') validate();
-  else if(d.go==='edit'){if(LOCK())return;if(off.stage==='top5')me.v5=false;else me.v12=false;saveMe();refresh()}
+  else if(d.go==='edit'){if(LOCK())return;me[ST().done]=false;saveMe();refresh()}
   else if(d.go==='pseudo'){view='pseudo';render();scrollTo(0,0)}
   else if(d.go==='close') fiche.close();
-  else if(d.pub) publish(d.pub);
-});
-document.addEventListener('change',e=>{
-  const t=e.target;
-  if(t.dataset.off){const id=t.dataset.off;off.top12=t.checked?[...new Set([...off.top12,id])]:off.top12.filter(x=>x!==id);saveOff();renderRegie();}
-  else if(t.dataset.rank){const r=off.rank.slice();r[+t.dataset.rank]=t.value||null;off.rank=r;saveOff();}
 });
 fiche.addEventListener('click',e=>{if(e.target===fiche)fiche.close()});
 picker.addEventListener('click',e=>{if(e.target===picker)picker.close()});
@@ -589,8 +558,8 @@ dockRO.observe(dock);
 /* GitHub Pages : config web du projet Firebase (publique par conception, la sécurité passe par les règles Firestore) */
 const FIREBASE = window.FIREBASE_CONFIG || null;
 
-function goLocal(why,demo){
-  online=false; admin=!!demo;
+function goLocal(why){
+  online=false;
   $('#mode').textContent=why+' Tes choix restent sur cet appareil.';
   render();
 }
@@ -600,7 +569,7 @@ function checkRound(){
   const r=off.round||0, stored=lsGet('round',null);
   if(stored===r) return false;
   lsSet('round',r);
-  const had=me.top12.length||(me.top5||[]).some(Boolean)||stars.length||Object.keys(notes).length;
+  const had=me.top12.length||(me.top5||[]).some(Boolean)||(me.rank||[]).some(Boolean)||stars.length||Object.keys(notes).length;
   if(!had) return false;
   me=Object.assign(BLANK_ME(),{pseudo:me.pseudo}); stars=[]; notes={};
   lsSet('me',me); lsSet('stars',stars); lsSet('notes',notes);
@@ -617,22 +586,22 @@ function forgetMe(){
   toast('Ton profil a été supprimé : choisis un pseudo pour rejouer.');
 }
 
-function attach(adapter,id,isAdmin){
-  db=adapter; uid=id; online=true; admin=isAdmin;
+function attach(adapter,id){
+  db=adapter; uid=id; online=true;
   off=BLANK_OFF();
   const slow=setTimeout(()=>{$('#mode').textContent='La partie partagée met du temps à répondre…'},10000);
   let mineLoaded=false;
   db.doc('official/results').onSnapshot(s=>{
     clearTimeout(slow);const prev=off.stage;off=Object.assign(BLANK_OFF(),s.exists?s.data():{});
     if(!(s.metadata&&s.metadata.fromCache)&&checkRound()) return;
-    if(view==='pseudo'&&prev===off.stage){renderRegie();return}render()},()=>{});
+    if(view==='pseudo'&&prev===off.stage)return;render()},()=>{});
   db.collection('players').onSnapshot(s=>{
     clearTimeout(slow);
     players={}; s.docs.forEach(x=>{const p=x.data();players[p.uid||x.id]=p});
     const fresh=!(s.metadata&&s.metadata.fromCache), mine=players[uid], synced=lsGet('synced',undefined);
     if(fresh&&!mineLoaded){
       mineLoaded=true;
-      if(mine){me=Object.assign(BLANK_ME(),{pseudo:mine.pseudo,top12:[...(mine.top12||[])],top5:[...(mine.top5||[])],fav:mine.fav||null,v12:!!mine.v12,v5:!!mine.v5});lsSet('me',me);lsSet('synced',uid);if(view!=='pseudo')render();}
+      if(mine){me=Object.assign(BLANK_ME(),{pseudo:mine.pseudo,top12:[...(mine.top12||[])],top5:[...(mine.top5||[])],rank:[...(mine.rank||[])],v12:!!mine.v12,v5:!!mine.v5,vr:!!mine.vr});lsSet('me',me);lsSet('synced',uid);if(view!=='pseudo')render();}
       else if(me.pseudo&&(synced===uid||synced===undefined)) return forgetMe();
       else if(me.pseudo) saveMe();
     }
@@ -650,8 +619,7 @@ async function connectClaude(c){
   if(!d||!u) return goLocal('Mode hors ligne : partie partagée indisponible.',true);
   let id=null; try{id=await u.id()}catch(e){}
   if(!id) return goLocal('Mode hors ligne : connecte-toi à Claude pour jouer avec les autres.',true);
-  let adm=false; try{adm=!!(await u.canEdit())}catch(e){}
-  attach(d,id,adm);
+  attach(d,id);
 }
 
 let fb=null;
@@ -668,7 +636,7 @@ async function connectFirebase(){
       doc:p=>({set:d=>F.setDoc(F.doc(store,p),d),onSnapshot:(cb,err)=>F.onSnapshot(F.doc(store,p),x=>cb(wrap(x)),err)}),
       collection:p=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(store,p),q=>cb({docs:q.docs.map(wrap),metadata:q.metadata}),err)})
     };
-    attach(adapter,user.uid,false);
+    attach(adapter,user.uid);
   }catch(e){goLocal('Connexion à la partie partagée impossible.',false)}
 }
 function connect(){

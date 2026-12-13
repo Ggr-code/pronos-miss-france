@@ -3,12 +3,13 @@
 Jeu de pronostics pour l'élection de Miss France 2027 (soirée du 12 décembre 2026), pensé pour le téléphone.
 
 1. Chaque joueur choisit un pseudo.
-2. Il compose son top 12 parmi les 31 candidates.
-3. Après l'annonce du jury, il reçoit une première note sur 12.
-4. Il choisit son top 5 parmi les 12 retenues et couronne sa favorite.
-5. Au couronnement : résultat final sur 27 et classement des joueurs.
+2. Il compose son top 12 parmi les 31 candidates (remarques et étoiles possibles sur chaque Miss).
+3. Après l'annonce du jury : première note, puis il choisit 5 Miss parmi les 12 retenues.
+4. Après l'annonce du top 5 : il classe les 5 finalistes, de la Miss France à la 4e dauphine.
+5. Au couronnement : résultat final et classement des joueurs.
 
-Barème : 1 point par Miss du top 12 trouvée, 2 points par finaliste du top 5 trouvée, 5 points si la favorite est élue.
+Barème (35 points) : 1 point par Miss du top 12 trouvée, 2 points par finaliste du top 5 trouvée,
+puis sur le podium 5 points pour la bonne Miss France et 2 points par dauphine à la bonne place.
 
 ## Mise en ligne
 
@@ -31,7 +32,10 @@ Sans Firebase, la page fonctionne mais chaque joueur garde ses choix sur son té
 Page organisateur : **https://ggr-code.github.io/pronos-miss-france/admin.html** (connexion Google avec le compte déclaré dans les règles).
 
 1. **Top 12** : au début de l'annonce du jury, **Bloquer les votes du top 12**. Touche les 12 Miss retenues, puis **Valider le top 12** : chaque joueur reçoit sa première note et le top 5 s'ouvre.
-2. **Finale** : **Bloquer les votes du top 5** avant le couronnement, attribue les 5 places, puis **Publier le résultat final**.
+2. **Top 5** : **Bloquer les votes du top 5** avant l'annonce, touche les 5 finalistes, puis **Valider le top 5** : nouvelle note et ouverture du podium.
+3. **Podium** : **Bloquer les votes du podium** avant le couronnement, donne la place de chaque finaliste, puis **Publier le résultat final**.
+
+Chaque étape peut être annulée (« Revenir à l'étape… »), et **Remettre la partie à zéro** efface tous les joueurs.
 
 Le blocage est appliqué aussi par les règles Firestore : une fois bloqué, aucun joueur ne peut plus modifier son choix, même en contournant la page.
 Un top complet compte même si le joueur n'a pas touché « Valider » avant le blocage.

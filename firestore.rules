@@ -8,11 +8,12 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // État de la soirée, piloté depuis admin.html : étape (top12, top5, final) et blocage des votes.
+    // État de la soirée, piloté depuis admin.html : étape (top12, top5, rank, final) et blocage des votes.
     function offPath() { return /databases/$(database)/documents/official/results; }
     function offData() { return get(offPath()).data; }
     function open12() { return exists(offPath()) == false || (offData().get('stage', 'top12') == 'top12' && offData().get('lock', false) == false); }
     function open5() { return exists(offPath()) && offData().get('stage', 'top12') == 'top5' && offData().get('lock', false) == false; }
+    function openR() { return exists(offPath()) && offData().get('stage', 'top12') == 'rank' && offData().get('lock', false) == false; }
     function same(f) { return request.resource.data.get(f, null) == resource.data.get(f, null); }
 
     // Chaque joueur (connexion anonyme) écrit uniquement sa propre fiche ; tous les joueurs lisent le classement.
@@ -23,11 +24,13 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.size() < 20
         && (open12() || request.resource.data.get('top12', []).size() == 0)
-        && (open5() || request.resource.data.get('top5', []).size() == 0);
+        && (open5() || request.resource.data.get('top5', []).size() == 0)
+        && (openR() || request.resource.data.get('rank', []).size() == 0);
       allow update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.size() < 20
         && (open12() || (same('top12') && same('v12')))
-        && (open5() || (same('top5') && same('fav') && same('v5')));
+        && (open5() || (same('top5') && same('v5')))
+        && (openR() || (same('rank') && same('vr')));
     }
 
     // Résultats officiels : lisibles par tous, modifiables par l'organisateur seulement.
